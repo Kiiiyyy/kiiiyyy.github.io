@@ -1,52 +1,63 @@
 <script setup>
-import { Code2, Sparkles } from 'lucide-vue-next'
+import { ArrowUpRight } from 'lucide-vue-next'
+import SectionHeader from './components/ui/SectionHeader.vue'
+import BaseButton from './components/ui/BaseButton.vue'
+import BaseBadge from './components/ui/BaseBadge.vue'
+import { profile } from './data/profile.js'
+import { experiences } from './data/experience.js'
+import { projects } from './data/projects.js'
+import { educations, activities } from './data/education.js'
 </script>
 
 <template>
-  <main class="min-h-screen flex items-center justify-center px-4 py-20">
-    <div class="w-full max-w-2xl">
-      <p class="font-mono text-xs sm:text-sm uppercase tracking-widest text-accent-cyan">
-        Sanity Check
-      </p>
-      <h1 class="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-ink-primary">
-        Muhammad Dzaky Ramadhani — Web Developer
-      </h1>
-      <p class="mt-3 text-sm sm:text-base leading-relaxed text-ink-secondary">
-        Fondasi Vue 3 + Vite + Tailwind CSS v4 berjalan. Halaman ini hanya untuk memverifikasi
-        token warna, font, dan ikon sebelum section dibangun.
-      </p>
+  <main class="min-h-screen px-4 py-20 sm:px-6 lg:px-8">
+    <div class="mx-auto w-full max-w-3xl space-y-10">
+      <SectionHeader
+        eyebrow="Sanity Check — Ticket #2"
+        :title="profile.fullName"
+        description="Verifikasi data layer dan UI primitives sebelum section halaman dibangun."
+      />
 
-      <article
-        class="mt-8 bg-navy-900 border border-navy-800 rounded-2xl p-6 transition-colors duration-200 hover:border-navy-700 hover:bg-navy-850"
-      >
-        <div class="flex items-start gap-4">
-          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-navy-950 border border-navy-800 text-brand-500">
-            <Code2 :size="20" aria-hidden="true" />
-          </span>
-          <div class="min-w-0">
-            <h2 class="text-lg sm:text-xl font-semibold text-ink-primary">Tailwind v4 aktif</h2>
-            <p class="mt-1 text-sm leading-relaxed text-ink-secondary">
-              Card ini memakai token <span class="font-mono text-xs text-accent-cyan">bg-navy-900</span>
-              dan <span class="font-mono text-xs text-accent-cyan">border-navy-800</span>.
-            </p>
-            <div class="mt-4 flex flex-wrap gap-2">
-              <span class="inline-flex items-center rounded-full border border-navy-800 bg-navy-950/80 px-3 py-1 font-mono text-xs text-accent-cyan">
-                vue
-              </span>
-              <span class="inline-flex items-center rounded-full border border-navy-800 bg-navy-950/80 px-3 py-1 font-mono text-xs text-accent-cyan">
-                tailwind v4
-              </span>
-              <span class="inline-flex items-center rounded-full border border-navy-800 bg-navy-950/80 px-3 py-1 font-mono text-xs text-accent-cyan">
-                lucide-vue-next
-              </span>
-            </div>
+      <div class="flex flex-wrap gap-2">
+        <BaseBadge v-for="badge in profile.roleBadges" :key="badge">
+          {{ badge }}
+        </BaseBadge>
+        <BaseBadge variant="brand">Data Layer</BaseBadge>
+        <BaseBadge variant="neutral">UI Primitives</BaseBadge>
+      </div>
+
+      <article class="bg-navy-900 border border-navy-800 rounded-2xl p-6">
+        <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <dt class="font-mono text-xs text-ink-muted">projects</dt>
+            <dd class="mt-1 text-2xl font-bold text-ink-primary">{{ projects.length }}</dd>
           </div>
+          <div>
+            <dt class="font-mono text-xs text-ink-muted">experiences</dt>
+            <dd class="mt-1 text-2xl font-bold text-ink-primary">{{ experiences.length }}</dd>
+          </div>
+          <div>
+            <dt class="font-mono text-xs text-ink-muted">educations</dt>
+            <dd class="mt-1 text-2xl font-bold text-ink-primary">{{ educations.length }}</dd>
+          </div>
+          <div>
+            <dt class="font-mono text-xs text-ink-muted">activities</dt>
+            <dd class="mt-1 text-2xl font-bold text-ink-primary">{{ activities.length }}</dd>
+          </div>
+        </dl>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <BaseButton href="#projects">
+            Lihat Proyek
+            <ArrowUpRight :size="16" aria-hidden="true" />
+          </BaseButton>
+          <BaseButton href="#kontak" variant="secondary">Hubungi Saya</BaseButton>
+          <BaseButton variant="ghost" size="sm">Ghost</BaseButton>
         </div>
       </article>
 
-      <p class="mt-6 inline-flex items-center gap-2 text-xs text-ink-muted">
-        <Sparkles :size="14" aria-hidden="true" />
-        Ticket #1 — Foundation &amp; Scaffolding
+      <p class="text-xs text-ink-muted">
+        {{ profile.email }} · {{ profile.location }}
       </p>
     </div>
   </main>
