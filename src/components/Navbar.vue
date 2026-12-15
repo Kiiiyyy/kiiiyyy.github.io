@@ -1,6 +1,6 @@
 <script setup>
-import { onKeyStroke, useWindowScroll } from '@vueuse/core'
-import { computed, ref } from 'vue'
+import { onKeyStroke, useIntersectionObserver, useWindowScroll } from '@vueuse/core'
+import { computed, onMounted, ref } from 'vue'
 import { Menu, X } from 'lucide-vue-next'
 import { cn } from '../lib/cn.js'
 
@@ -10,12 +10,48 @@ const isScrolled = computed(() => y.value > 20)
 const isOpen = ref(false)
 
 const navLinks = [
-  { label: 'Beranda', href: '#beranda' },
-  { label: 'Tentang', href: '#tentang' },
-  { label: 'Pengalaman', href: '#pengalaman' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Pendidikan', href: '#pendidikan' },
+  { label: 'Beranda', id: 'beranda', href: '#beranda' },
+  { label: 'Tentang', id: 'tentang', href: '#tentang' },
+  { label: 'Pengalaman', id: 'pengalaman', href: '#pengalaman' },
+  { label: 'Projects', id: 'projects', href: '#projects' },
+  { label: 'Pendidikan', id: 'pendidikan', href: '#pendidikan' },
 ]
+
+const activeSection = ref('beranda')
+
+const desktopLinkClasses = (id) =>
+  cn(
+    'relative text-sm font-medium transition-colors hover:text-ink-primary after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-full after:origin-left after:bg-brand-500 after:transition-transform after:duration-200',
+    activeSection.value === id
+      ? 'text-brand-500 after:scale-x-100'
+      : 'text-ink-secondary after:scale-x-0',
+  )
+
+const mobileLinkClasses = (id) =>
+  cn(
+    'block rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+    activeSection.value === id
+      ? 'bg-navy-900 text-brand-500'
+      : 'text-ink-secondary hover:bg-navy-900 hover:text-ink-primary',
+  )
+
+onMounted(() => {
+  const targets = navLinks
+    .map((link) => document.getElementById(link.id))
+    .filter((element) => element !== null)
+
+  if (!targets.length) return
+
+  useIntersectionObserver(
+    targets,
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) activeSection.value = entry.target.id
+      })
+    },
+    { rootMargin: '-45% 0px -50% 0px', threshold: 0 },
+  )
+})
 
 const closeMenu = () => {
   isOpen.value = false
@@ -56,7 +92,8 @@ onKeyStroke('Escape', () => {
           <li v-for="link in navLinks" :key="link.href">
             <a
               :href="link.href"
-              class="text-sm font-medium text-ink-secondary transition-colors hover:text-ink-primary"
+              :class="desktopLinkClasses(link.id)"
+              :aria-current="activeSection === link.id ? 'location' : undefined"
             >
               {{ link.label }}
             </a>
@@ -65,6 +102,7 @@ onKeyStroke('Escape', () => {
         <a
           href="#kontak"
           class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+          :aria-current="activeSection === 'kontak' ? 'location' : undefined"
         >
           Kontak
         </a>
@@ -92,7 +130,8 @@ onKeyStroke('Escape', () => {
         <li v-for="link in navLinks" :key="link.href">
           <a
             :href="link.href"
-            class="block rounded-xl px-3 py-2.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-navy-900 hover:text-ink-primary"
+            :class="mobileLinkClasses(link.id)"
+            :aria-current="activeSection === link.id ? 'location' : undefined"
             @click="closeMenu"
           >
             {{ link.label }}
@@ -102,6 +141,7 @@ onKeyStroke('Escape', () => {
           <a
             href="#kontak"
             class="inline-flex w-full items-center justify-center rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-600"
+            :aria-current="activeSection === 'kontak' ? 'location' : undefined"
             @click="closeMenu"
           >
             Kontak
