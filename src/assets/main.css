@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #0B1120;
+  --color-navy-900: #111827;
+  --color-navy-850: #162033;
+  --color-navy-800: #1E293B;
+  --color-navy-700: #334155;
+
+  --color-brand-500: #3B82F6;
+  --color-brand-600: #2563EB;
+
+  --color-accent-cyan: #38BDF8;
+
+  --color-ink-primary: #F8FAFC;
+  --color-ink-secondary: #94A3B8;
+  --color-ink-muted: #64748B;
+
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
