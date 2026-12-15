@@ -7,6 +7,7 @@ import { experiences, skillGroups } from '../data/experience.js'
 const typeBadgeVariants = {
   Internship: 'cyan',
   Leadership: 'brand',
+  Community: 'neutral',
 }
 
 const getTypeVariant = (type) => typeBadgeVariants[type] ?? 'neutral'

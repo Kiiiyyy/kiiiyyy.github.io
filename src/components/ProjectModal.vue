@@ -35,6 +35,7 @@ onKeyStroke('Escape', () => {
 })
 
 const statusStyles = {
+  Live: 'border-accent-cyan/30 bg-accent-cyan/10 text-accent-cyan',
   Aktif: 'border-brand-500/30 bg-brand-500/10 text-brand-500',
   Internal: 'border-navy-700 bg-navy-850 text-ink-secondary',
   Eksperimen: 'border-accent-cyan/30 bg-accent-cyan/10 text-accent-cyan',

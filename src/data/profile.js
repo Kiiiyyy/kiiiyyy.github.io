@@ -3,31 +3,30 @@
 export const profile = {
   fullName: 'Muhammad Dzaky Ramadhani',
   shortName: 'Dzaky',
-  roleHeadline: 'Web Developer & Informatics Student',
+  roleHeadline: 'Full-Stack Web Developer & Front-End Engineer',
   roleBadges: [
-    'Web Developer',
-    'PKL IT Solution Corporate',
-    'Ketua WebDev Division HIMA',
+    'Full-Stack Web Developer',
+    'Front-End Engineer',
+    'Kadiv Web Development IKTE',
   ],
-  availabilityText: 'Terbuka untuk kolaborasi & peluang proyek web',
+  availabilityText: 'Terbuka untuk kolaborasi, proyek freelance, & peluang karier IT',
   tagline:
-    'Membangun aplikasi web modern yang bersih, responsif, dan terstruktur — dari desain antarmuka hingga alur data di baliknya.',
+    'Mahasiswa Semester 5 Teknologi Informasi yang berfokus membangun aplikasi web modern dengan arsitektur decoupled (Vue.js, Laravel, Tailwind CSS) yang rapi, teruji, dan mudah dipelihara.',
   summary: [
-    'Saya Muhammad Dzaky Ramadhani, mahasiswa Program Studi Teknologi Informasi di Politeknik Gajah Tunggal yang berfokus pada pengembangan aplikasi web. Saya terbiasa menerjemahkan kebutuhan menjadi antarmuka yang rapi, mudah dipakai, dan tetap nyaman diakses dari layar kecil maupun besar.',
-    'Saat ini saya menjalani PKL di IT Solution Corporate sebagai web developer sekaligus memimpin Divisi WebDev HIMA. Dari dua peran tersebut saya belajar bekerja dengan standar kode yang konsisten, berkolaborasi lewat Git, serta menjaga proyek organisasi tetap berjalan sesuai tenggat.',
+    'Mahasiswa Semester 5 D3 Teknologi Informasi di Politeknik Gajah Tunggal dengan mindset problem-solver dan pendekatan documentation-first. Saya terbiasa mengubah kebutuhan operasional di kampus maupun industri menjadi solusi web yang terukur menggunakan ekosistem Vue.js, Laravel, dan Tailwind CSS.',
+    'Berpengalaman bekerja dalam standar engineering kolaboratif—mulai dari Git branching workflow, unit testing dengan Jest, audit kualitas kode via SonarQube, hingga otomasi CI/CD. Di luar pengembangan web, saya aktif mengeksplorasi sistem Linux (Debian XFCE), merakit prototipe IoT (Raspberry Pi 5 & ESP32-S3), membaca buku sastra & sosial, serta road cycling jarak jauh.',
   ],
   campus: 'Politeknik Gajah Tunggal',
-  major: 'Teknologi Informasi',
-  location: 'Tangerang, Banten',
-  hobbies: 'Ngoding & Menonton Film',
-  // TODO: ganti dengan email aktif
-  email: 'dzaky@example.com',
+  major: 'D3 Teknologi Informasi (Semester 5)',
+  location: 'Pasar Kemis, Kabupaten Tangerang, Banten',
+  hobbies: 'Ngoding & Arsitektur Sistem, Road Cycling, Buku Sastra & Sosial, Linux & IoT',
+  email: 'dzakyramadhani14510@gmail.com',
   avatar: '/images/avatar-hero.jpg',
   aboutPhoto: '/images/about-photo.jpg',
   highlights: [
-    { label: 'Peran Aktif', value: 'PKL IT Solution & Ketua WebDev HIMA' },
-    { label: 'Fokus Stack', value: 'Vue 3, Tailwind CSS, Laravel' },
-    { label: 'Kampus', value: 'Politeknik Gajah Tunggal' },
+    { label: 'Pengalaman WebDev', value: '1+ Tahun' },
+    { label: 'Proyek Web & Sistem', value: '10+' },
+    { label: 'Kadiv WebDev IKTE', value: '2026/2027' },
   ],
   socials: [
     {
@@ -45,15 +44,13 @@ export const profile = {
     {
       name: 'github',
       label: 'GitHub',
-      // TODO: ganti dengan URL profil GitHub aktif
-      href: 'https://github.com/',
+      href: 'https://github.com/Kiiiyyy',
       icon: 'github',
     },
     {
       name: 'linkedin',
       label: 'LinkedIn',
-      // TODO: ganti dengan URL profil LinkedIn aktif
-      href: 'https://linkedin.com/in/',
+      href: 'https://www.linkedin.com/in/muhammad-dzaky-ramadhani',
       icon: 'linkedin',
     },
   ],

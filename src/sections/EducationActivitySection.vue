@@ -1,9 +1,20 @@
 <script setup>
 import { ref } from 'vue'
-import { ExternalLink, Instagram } from 'lucide-vue-next'
+import { Award, Code2, ExternalLink, Network, Terminal } from 'lucide-vue-next'
 import SectionHeader from '../components/ui/SectionHeader.vue'
 import { activities, educations } from '../data/education.js'
 import { cn } from '../lib/cn.js'
+
+const logoIcons = {
+  code: Code2,
+  terminal: Terminal,
+  network: Network,
+  award: Award,
+}
+
+const getLogoIcon = (icon) => logoIcons[icon] ?? Award
+
+const hasLink = (url) => Boolean(url) && url !== '#'
 
 const tabs = [
   { id: 'pendidikan', label: 'Pendidikan', count: educations.length },
@@ -98,7 +109,25 @@ const selectTab = (id) => {
 
           <p class="mt-4 text-sm leading-relaxed text-ink-secondary">{{ item.description }}</p>
 
+          <ul
+            v-if="item.highlights && item.highlights.length"
+            class="mt-4 space-y-2 border-t border-navy-800/80 pt-4"
+          >
+            <li
+              v-for="highlight in item.highlights"
+              :key="highlight"
+              class="flex items-start gap-2.5 text-sm leading-relaxed text-ink-secondary"
+            >
+              <span
+                class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-cyan"
+                aria-hidden="true"
+              ></span>
+              <span>{{ highlight }}</span>
+            </li>
+          </ul>
+
           <a
+            v-if="hasLink(item.url)"
             :href="item.url"
             target="_blank"
             rel="noopener noreferrer"
@@ -129,12 +158,20 @@ const selectTab = (id) => {
               class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-navy-800 bg-navy-950/80 p-2 sm:h-16 sm:w-16"
             >
               <img
+                v-if="item.logo"
                 :src="item.logo"
                 :alt="`Logo ${item.name}`"
                 width="64"
                 height="64"
                 class="h-full w-full rounded-lg object-contain"
                 loading="lazy"
+              />
+              <component
+                :is="getLogoIcon(item.icon)"
+                v-else
+                :size="28"
+                class="text-accent-cyan"
+                aria-hidden="true"
               />
             </div>
             <div class="min-w-0">
@@ -147,14 +184,15 @@ const selectTab = (id) => {
           <p class="mt-4 text-sm leading-relaxed text-ink-secondary">{{ item.description }}</p>
 
           <a
+            v-if="hasLink(item.url)"
             :href="item.url"
             target="_blank"
             rel="noopener noreferrer"
             class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-500 transition-colors hover:text-brand-600"
-            :aria-label="`Buka Instagram ${item.name}`"
+            :aria-label="`Buka tautan ${item.name}`"
           >
-            Instagram
-            <Instagram :size="14" aria-hidden="true" />
+            Kunjungi
+            <ExternalLink :size="14" aria-hidden="true" />
           </a>
         </article>
       </div>
