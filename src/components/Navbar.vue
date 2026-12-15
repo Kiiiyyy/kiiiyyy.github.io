@@ -3,6 +3,7 @@ import { onKeyStroke, useIntersectionObserver, useWindowScroll } from '@vueuse/c
 import { computed, onMounted, ref } from 'vue'
 import { Menu, X } from 'lucide-vue-next'
 import { cn } from '../lib/cn.js'
+import { scrollProgress, scrollTo } from '../composables/useSmoothScroll.js'
 
 const { y } = useWindowScroll()
 const isScrolled = computed(() => y.value > 20)
@@ -57,6 +58,12 @@ const closeMenu = () => {
   isOpen.value = false
 }
 
+// Anchor navigasi memakai Lenis agar kurva inersianya konsisten.
+const navigate = (target) => {
+  closeMenu()
+  scrollTo(target)
+}
+
 onKeyStroke('Escape', () => {
   if (isOpen.value) closeMenu()
 })
@@ -80,7 +87,7 @@ onKeyStroke('Escape', () => {
       <a
         href="#beranda"
         class="inline-flex items-center font-mono text-base font-bold tracking-tight text-ink-primary transition-colors hover:text-brand-500"
-        @click="closeMenu"
+        @click.prevent="navigate('#beranda')"
       >
         <span aria-hidden="true">&lt;</span>
         <span class="text-brand-500">Dzaky</span>
@@ -94,6 +101,7 @@ onKeyStroke('Escape', () => {
               :href="link.href"
               :class="desktopLinkClasses(link.id)"
               :aria-current="activeSection === link.id ? 'location' : undefined"
+              @click.prevent="navigate(link.href)"
             >
               {{ link.label }}
             </a>
@@ -103,6 +111,7 @@ onKeyStroke('Escape', () => {
           href="#kontak"
           class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
           :aria-current="activeSection === 'kontak' ? 'location' : undefined"
+          @click.prevent="navigate('#kontak')"
         >
           Kontak
         </a>
@@ -132,7 +141,7 @@ onKeyStroke('Escape', () => {
             :href="link.href"
             :class="mobileLinkClasses(link.id)"
             :aria-current="activeSection === link.id ? 'location' : undefined"
-            @click="closeMenu"
+            @click.prevent="navigate(link.href)"
           >
             {{ link.label }}
           </a>
@@ -142,12 +151,23 @@ onKeyStroke('Escape', () => {
             href="#kontak"
             class="inline-flex w-full items-center justify-center rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-600"
             :aria-current="activeSection === 'kontak' ? 'location' : undefined"
-            @click="closeMenu"
+            @click.prevent="navigate('#kontak')"
           >
             Kontak
           </a>
         </li>
       </ul>
+    </div>
+
+    <!-- Reading progress bar: digerakkan murni lewat transform scaleX -->
+    <div
+      class="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden"
+      aria-hidden="true"
+    >
+      <div
+        class="h-full w-full origin-left bg-gradient-to-r from-brand-500 to-accent-cyan"
+        :style="{ transform: `scaleX(${scrollProgress})` }"
+      ></div>
     </div>
   </header>
 </template>

@@ -1,9 +1,10 @@
 <script setup>
 import { onKeyStroke, useScrollLock } from '@vueuse/core'
-import { computed, watch } from 'vue'
+import { computed, onUnmounted, watch } from 'vue'
 import { ExternalLink, Github, X } from 'lucide-vue-next'
 import BaseBadge from './ui/BaseBadge.vue'
 import BaseButton from './ui/BaseButton.vue'
+import { startScroll, stopScroll } from '../composables/useSmoothScroll.js'
 
 const props = defineProps({
   project: {
@@ -24,9 +25,20 @@ watch(
   () => props.open,
   (value) => {
     isLocked.value = value
+
+    // Selaraskan Lenis dengan state modal supaya latar tidak ikut bergeser.
+    if (value) {
+      stopScroll()
+    } else {
+      startScroll()
+    }
   },
   { immediate: true },
 )
+
+onUnmounted(() => {
+  startScroll()
+})
 
 const close = () => emit('close')
 
@@ -65,6 +77,7 @@ const hasDemo = computed(() => isUsableLink(props.project?.demoUrl))
       <div
         v-if="open && project"
         class="fixed inset-0 z-[60] flex items-end justify-center overflow-y-auto bg-navy-950/80 p-4 backdrop-blur-sm sm:items-center"
+        data-lenis-prevent
         @click.self="close"
       >
         <div
@@ -72,6 +85,7 @@ const hasDemo = computed(() => isUsableLink(props.project?.demoUrl))
           aria-modal="true"
           aria-labelledby="project-modal-title"
           class="relative w-full max-w-2xl rounded-2xl border border-navy-800 bg-navy-900 p-6 shadow-xl shadow-navy-950/40 transition-transform duration-200 sm:p-8"
+          data-lenis-prevent
         >
           <button
             type="button"

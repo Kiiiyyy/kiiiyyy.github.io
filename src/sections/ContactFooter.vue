@@ -13,6 +13,7 @@ import {
 import SectionHeader from '../components/ui/SectionHeader.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
 import { profile } from '../data/profile.js'
+import { scrollTo } from '../composables/useSmoothScroll.js'
 
 const socialIcons = {
   'message-circle': MessageCircle,
@@ -79,7 +80,7 @@ onUnmounted(() => {
 const { y } = useWindowScroll()
 
 const scrollToTop = () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  scrollTo(0)
 }
 
 const year = new Date().getFullYear()

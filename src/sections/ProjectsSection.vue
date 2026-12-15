@@ -58,14 +58,25 @@ const resetFilter = () => {
         </button>
       </div>
 
-      <div v-if="filteredProjects.length" class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
+      <TransitionGroup
+        v-if="filteredProjects.length"
+        tag="div"
+        class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8"
+        enter-active-class="transition duration-300 ease-out"
+        enter-from-class="opacity-0 translate-y-2"
+        enter-to-class="opacity-100 translate-y-0"
+        leave-active-class="pointer-events-none transition duration-200 ease-in"
+        leave-from-class="opacity-100 translate-y-0"
+        leave-to-class="opacity-0 -translate-y-1"
+        move-class="transition-transform duration-300 ease-out"
+      >
         <ProjectCard
           v-for="project in filteredProjects"
           :key="project.id"
           :project="project"
           @select="openProject"
         />
-      </div>
+      </TransitionGroup>
 
       <div
         v-else

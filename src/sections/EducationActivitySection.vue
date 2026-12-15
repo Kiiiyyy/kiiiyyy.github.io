@@ -4,6 +4,22 @@ import { Award, Code2, ExternalLink, Network, Terminal } from 'lucide-vue-next'
 import SectionHeader from '../components/ui/SectionHeader.vue'
 import { activities, educations } from '../data/education.js'
 import { cn } from '../lib/cn.js'
+import { useScrollReveal } from '../composables/useScrollReveal.js'
+
+const createReveals = (list) =>
+  list.map((_, index) => {
+    const target = ref(null)
+
+    return {
+      setTarget: (element) => {
+        target.value = element
+      },
+      ...useScrollReveal(target, { delay: Math.min(index * 70, 210) }),
+    }
+  })
+
+const educationReveals = createReveals(educations)
+const activityReveals = createReveals(activities)
 
 const logoIcons = {
   code: Code2,
@@ -82,8 +98,10 @@ const selectTab = (id) => {
         class="mt-6 grid grid-cols-1 gap-6 focus-visible:outline-none md:grid-cols-2"
       >
         <article
-          v-for="item in educations"
+          v-for="(item, index) in educations"
           :key="item.id"
+          :ref="educationReveals[index].setTarget"
+          :style="educationReveals[index].revealStyle"
           class="bg-navy-900 border border-navy-800 rounded-2xl p-6 transition-colors duration-200 hover:border-navy-700 hover:bg-navy-850"
         >
           <div class="flex items-start gap-4">
@@ -149,8 +167,10 @@ const selectTab = (id) => {
         class="mt-6 grid grid-cols-1 gap-6 focus-visible:outline-none md:grid-cols-2"
       >
         <article
-          v-for="item in activities"
+          v-for="(item, index) in activities"
           :key="item.id"
+          :ref="activityReveals[index].setTarget"
+          :style="activityReveals[index].revealStyle"
           class="bg-navy-900 border border-navy-800 rounded-2xl p-6 transition-colors duration-200 hover:border-navy-700 hover:bg-navy-850"
         >
           <div class="flex items-start gap-4">

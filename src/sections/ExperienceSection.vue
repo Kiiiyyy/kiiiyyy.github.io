@@ -1,8 +1,11 @@
 <script setup>
+import { computed, ref } from 'vue'
+import { useElementBounding, useWindowSize } from '@vueuse/core'
 import { CheckCircle2 } from 'lucide-vue-next'
 import SectionHeader from '../components/ui/SectionHeader.vue'
 import BaseBadge from '../components/ui/BaseBadge.vue'
 import { experiences, skillGroups } from '../data/experience.js'
+import { useScrollReveal } from '../composables/useScrollReveal.js'
 
 const typeBadgeVariants = {
   Internship: 'cyan',
@@ -11,6 +14,34 @@ const typeBadgeVariants = {
 }
 
 const getTypeVariant = (type) => typeBadgeVariants[type] ?? 'neutral'
+
+// Garis timeline memanjang mengikuti progres scroll daftar pengalaman.
+const timelineRef = ref(null)
+const { top, height } = useElementBounding(timelineRef)
+const { height: viewportHeight } = useWindowSize()
+
+const timelineProgress = computed(() => {
+  if (!height.value || !viewportHeight.value) return 0
+
+  const progress = (viewportHeight.value - top.value) / height.value
+  return Math.min(Math.max(progress, 0), 1)
+})
+
+// Reveal sekali jalan per kartu, dengan stagger ringan antar kartu.
+// `setTarget` berupa function-ref agar aman dipakai di dalam `v-for`.
+const experienceReveals = experiences.map((_, index) => {
+  const target = ref(null)
+
+  return {
+    setTarget: (element) => {
+      target.value = element
+    },
+    ...useScrollReveal(target, { delay: Math.min(index * 70, 210) }),
+  }
+})
+
+const techStackRef = ref(null)
+const { revealStyle: techStackRevealStyle } = useScrollReveal(techStackRef, { delay: 120 })
 </script>
 
 <template>
@@ -23,10 +54,23 @@ const getTypeVariant = (type) => typeBadgeVariants[type] ?? 'neutral'
       />
 
       <div class="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
-        <div class="lg:col-span-7">
-          <ol class="space-y-4">
-            <li v-for="item in experiences" :key="item.id">
+        <div class="relative lg:col-span-7">
+          <!-- Timeline: track dasar + garis progresif scaleY dari atas -->
+          <div
+            class="pointer-events-none absolute bottom-0 left-2 top-0 hidden w-px bg-navy-800 sm:block"
+            aria-hidden="true"
+          >
+            <div
+              class="h-full w-full origin-top bg-gradient-to-b from-brand-500 to-accent-cyan"
+              :style="{ transform: `scaleY(${timelineProgress})` }"
+            ></div>
+          </div>
+
+          <ol ref="timelineRef" class="space-y-4 sm:pl-8">
+            <li v-for="(item, index) in experiences" :key="item.id">
               <article
+                :ref="experienceReveals[index].setTarget"
+                :style="experienceReveals[index].revealStyle"
                 class="bg-navy-900 border border-navy-800 rounded-2xl p-6 transition-colors duration-200 hover:border-navy-700 hover:bg-navy-850"
               >
                 <div class="flex flex-wrap items-start justify-between gap-3">
@@ -64,7 +108,11 @@ const getTypeVariant = (type) => typeBadgeVariants[type] ?? 'neutral'
         </div>
 
         <div class="lg:col-span-5">
-          <div class="bg-navy-900 border border-navy-800 rounded-2xl p-6">
+          <div
+            ref="techStackRef"
+            class="bg-navy-900 border border-navy-800 rounded-2xl p-6"
+            :style="techStackRevealStyle"
+          >
             <h3 class="font-mono text-xs uppercase tracking-widest text-accent-cyan">Tech Stack</h3>
             <div class="mt-5 space-y-5">
               <div v-for="group in skillGroups" :key="group.category">

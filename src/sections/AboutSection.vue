@@ -1,4 +1,5 @@
 <script setup>
+import { ref } from 'vue'
 import {
   Github,
   GraduationCap,
@@ -10,6 +11,8 @@ import {
 } from 'lucide-vue-next'
 import SectionHeader from '../components/ui/SectionHeader.vue'
 import { profile } from '../data/profile.js'
+import { useScrollParallax } from '../composables/useScrollParallax.js'
+import { useScrollReveal } from '../composables/useScrollReveal.js'
 
 const socialIcons = {
   'message-circle': MessageCircle,
@@ -25,6 +28,20 @@ const infoItems = [
   { icon: MapPin, label: 'Lokasi', value: profile.location },
   { icon: Heart, label: 'Hobi', value: profile.hobbies },
 ]
+
+// Bingkai foto jadi acuan ukur, gambar di dalamnya yang bergeser (inner-frame parallax).
+// maxOffset dijaga di dalam bleed `scale-110` supaya tepi foto tidak pernah terbuka.
+const photoFrameRef = ref(null)
+const { parallaxStyle: photoStyle } = useScrollParallax(photoFrameRef, {
+  speed: 0.06,
+  maxOffset: 20,
+})
+
+const contentRef = ref(null)
+const highlightsRef = ref(null)
+
+const { revealStyle: contentRevealStyle } = useScrollReveal(contentRef)
+const { revealStyle: highlightsRevealStyle } = useScrollReveal(highlightsRef, { delay: 80 })
 </script>
 
 <template>
@@ -39,18 +56,21 @@ const infoItems = [
       <div class="mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
         <div class="lg:col-span-5">
           <div class="overflow-hidden rounded-2xl border border-navy-800 bg-navy-900 p-2">
-            <img
-              :src="profile.aboutPhoto"
-              :alt="`Foto ${profile.fullName}`"
-              width="480"
-              height="560"
-              class="aspect-4/5 w-full rounded-xl object-cover"
-              loading="lazy"
-            />
+            <div ref="photoFrameRef" class="aspect-4/5 overflow-hidden rounded-xl bg-navy-950">
+              <img
+                :src="profile.aboutPhoto"
+                :alt="`Foto ${profile.fullName}`"
+                width="480"
+                height="560"
+                class="h-full w-full scale-110 object-cover"
+                :style="photoStyle"
+                loading="lazy"
+              />
+            </div>
           </div>
         </div>
 
-        <div class="lg:col-span-7">
+        <div ref="contentRef" class="lg:col-span-7" :style="contentRevealStyle">
           <div class="space-y-4">
             <p
               v-for="(paragraph, index) in profile.summary"
@@ -61,7 +81,11 @@ const infoItems = [
             </p>
           </div>
 
-          <ul class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <ul
+            ref="highlightsRef"
+            class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3"
+            :style="highlightsRevealStyle"
+          >
             <li
               v-for="item in profile.highlights"
               :key="item.label"
