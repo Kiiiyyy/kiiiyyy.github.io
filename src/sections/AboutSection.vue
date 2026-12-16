@@ -66,7 +66,8 @@ const { revealStyle: highlightsRevealStyle } = useScrollReveal(highlightsRef, { 
                 height="560"
                 class="h-full w-full scale-110 object-cover"
                 :style="photoStyle"
-                loading="lazy"
+                 loading="lazy"
+                 decoding="async"
               />
             </div>
           </div>

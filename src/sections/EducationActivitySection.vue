@@ -116,7 +116,8 @@ const selectTab = (id) => {
                 width="64"
                 height="64"
                 class="h-full w-full rounded-lg object-contain"
-                loading="lazy"
+                 loading="lazy"
+                 decoding="async"
               />
             </div>
             <div class="min-w-0">
@@ -186,7 +187,8 @@ const selectTab = (id) => {
                 width="64"
                 height="64"
                 class="h-full w-full rounded-lg object-contain"
-                loading="lazy"
+                 loading="lazy"
+                 decoding="async"
               />
               <component
                 :is="getLogoIcon(item.icon)"

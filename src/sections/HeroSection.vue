@@ -116,7 +116,8 @@ const entranceStyle = (index) => ({ '--enter-delay': `${index * 60}ms` })
                 width="480"
                 height="600"
                 class="h-auto w-full rounded-xl object-cover"
-                loading="eager"
+                 fetchpriority="high"
+                 decoding="async"
               />
               <p
                 class="absolute bottom-5 left-5 inline-flex items-center gap-1.5 rounded-full border border-navy-800 bg-navy-950/80 px-3 py-1 font-mono text-xs text-accent-cyan backdrop-blur-sm"
