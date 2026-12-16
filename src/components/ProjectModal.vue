@@ -1,7 +1,7 @@
 <script setup>
-import { onKeyStroke, useScrollLock } from '@vueuse/core'
-import { computed, onUnmounted, watch } from 'vue'
-import { ExternalLink, Github, X } from 'lucide-vue-next'
+import { onKeyStroke, useClipboard, useScrollLock } from '@vueuse/core'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import { Check, Copy, ExternalLink, Github, X } from 'lucide-vue-next'
 import BaseBadge from './ui/BaseBadge.vue'
 import BaseButton from './ui/BaseButton.vue'
 import { startScroll, stopScroll } from '../composables/useSmoothScroll.js'
@@ -20,24 +20,29 @@ const props = defineProps({
 const emit = defineEmits(['close'])
 
 const isLocked = useScrollLock(document.body, false)
+const dialogRef = ref(null)
 
 watch(
   () => props.open,
-  (value) => {
+  async (value) => {
     isLocked.value = value
 
     // Selaraskan Lenis dengan state modal supaya latar tidak ikut bergeser.
     if (value) {
-      stopScroll()
+      stopScroll('modal')
+      await nextTick()
+      // Fokus awal ke kontainer dialog; focus trap meneruskan Tab ke tombol.
+      dialogRef.value?.focus()
     } else {
-      startScroll()
+      startScroll('modal')
     }
   },
   { immediate: true },
 )
 
 onUnmounted(() => {
-  startScroll()
+  startScroll('modal')
+  if (resetTimer) clearTimeout(resetTimer)
 })
 
 const close = () => emit('close')
@@ -45,6 +50,109 @@ const close = () => emit('close')
 onKeyStroke('Escape', () => {
   if (props.open) close()
 })
+
+/* -------------------------------------------------------------------------
+   Focus trap ringan: Tab / Shift+Tab hanya berputar di dalam dialog.
+   ------------------------------------------------------------------------- */
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(',')
+
+const getFocusableElements = () => {
+  const nodes = Array.from(dialogRef.value?.querySelectorAll(FOCUSABLE_SELECTOR) ?? [])
+
+  return nodes.filter(
+    (element) =>
+      element instanceof HTMLElement &&
+      (element.offsetParent !== null || element === document.activeElement),
+  )
+}
+
+const trapFocus = (event) => {
+  if (event.key !== 'Tab') return
+
+  const items = getFocusableElements()
+
+  if (!items.length) {
+    event.preventDefault()
+    dialogRef.value?.focus()
+    return
+  }
+
+  const first = items[0]
+  const last = items[items.length - 1]
+  const active = document.activeElement
+  const isInside = items.includes(active)
+
+  if (event.shiftKey) {
+    if (!isInside || active === first || active === dialogRef.value) {
+      event.preventDefault()
+      last.focus()
+    }
+    return
+  }
+
+  if (!isInside || active === last) {
+    event.preventDefault()
+    first.focus()
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Salin link deep-link proyek aktif.
+   ------------------------------------------------------------------------- */
+const { copy, isSupported } = useClipboard({ legacy: true })
+const copyState = ref('idle')
+let resetTimer = null
+
+// Clipboard API bisa tidak tersedia (non-HTTPS / browser lama), jadi
+// sediakan fallback textarea + execCommand seperti di ContactFooter.
+const fallbackCopy = (text) => {
+  const textarea = document.createElement('textarea')
+  textarea.value = text
+  textarea.setAttribute('readonly', '')
+  textarea.style.position = 'fixed'
+  textarea.style.top = '-9999px'
+  textarea.style.opacity = '0'
+  document.body.appendChild(textarea)
+  textarea.select()
+
+  const succeeded = document.execCommand('copy')
+  document.body.removeChild(textarea)
+
+  if (!succeeded) throw new Error('Copy command failed')
+}
+
+const copyLabel = computed(() => {
+  if (copyState.value === 'copied') return 'Link Tersalin'
+  if (copyState.value === 'error') return 'Gagal Salin'
+  return 'Salin Link'
+})
+
+const copyLink = async () => {
+  const url = window.location.href
+
+  try {
+    if (isSupported.value) {
+      await copy(url)
+    } else {
+      fallbackCopy(url)
+    }
+    copyState.value = 'copied'
+  } catch {
+    copyState.value = 'error'
+  }
+
+  if (resetTimer) clearTimeout(resetTimer)
+  resetTimer = setTimeout(() => {
+    copyState.value = 'idle'
+  }, 2200)
+}
 
 const statusStyles = {
   Live: 'border-accent-cyan/30 bg-accent-cyan/10 text-accent-cyan',
@@ -81,30 +189,62 @@ const hasDemo = computed(() => isUsableLink(props.project?.demoUrl))
         @click.self="close"
       >
         <div
+          ref="dialogRef"
           role="dialog"
           aria-modal="true"
           aria-labelledby="project-modal-title"
-          class="relative w-full max-w-2xl rounded-2xl border border-navy-800 bg-navy-900 p-6 shadow-xl shadow-navy-950/40 transition-transform duration-200 sm:p-8"
+          tabindex="-1"
+          class="relative w-full max-w-2xl rounded-2xl border border-navy-800 bg-navy-900 p-6 shadow-xl shadow-navy-950/40 outline-none transition-transform duration-200 sm:p-8"
           data-lenis-prevent
+          @keydown="trapFocus"
         >
-          <button
-            type="button"
-            aria-label="Tutup detail proyek"
-            class="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-navy-800 text-ink-secondary transition-colors hover:border-navy-700 hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
-            @click="close"
-          >
-            <X :size="16" aria-hidden="true" />
-          </button>
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <BaseBadge>{{ project.category }}</BaseBadge>
+              <span
+                class="inline-flex items-center rounded-full border px-3 py-1 font-mono text-xs"
+                :class="statusStyle"
+              >
+                {{ project.status }}
+              </span>
+            </div>
 
-          <div class="flex flex-wrap items-center gap-2 pr-10">
-            <BaseBadge>{{ project.category }}</BaseBadge>
-            <span
-              class="inline-flex items-center rounded-full border px-3 py-1 font-mono text-xs"
-              :class="statusStyle"
-            >
-              {{ project.status }}
-            </span>
+            <div class="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                class="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-navy-800 px-2.5 text-xs font-semibold text-ink-secondary transition-colors hover:border-navy-700 hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:px-3"
+                :aria-label="copyState === 'copied' ? 'Link proyek tersalin' : 'Salin link proyek'"
+                @click="copyLink"
+              >
+                <Check
+                  v-if="copyState === 'copied'"
+                  :size="14"
+                  class="text-accent-cyan"
+                  aria-hidden="true"
+                />
+                <Copy v-else :size="14" aria-hidden="true" />
+                <span class="hidden sm:inline">{{ copyLabel }}</span>
+              </button>
+
+              <button
+                type="button"
+                aria-label="Tutup detail proyek"
+                class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-navy-800 text-ink-secondary transition-colors hover:border-navy-700 hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+                @click="close"
+              >
+                <X :size="16" aria-hidden="true" />
+              </button>
+            </div>
           </div>
+
+          <p
+            v-if="copyState === 'copied'"
+            class="mt-3 font-mono text-xs text-accent-cyan"
+            role="status"
+            aria-live="polite"
+          >
+            Link Tersalin
+          </p>
 
           <h2 id="project-modal-title" class="mt-4 text-2xl font-bold tracking-tight text-ink-primary">
             {{ project.title }}

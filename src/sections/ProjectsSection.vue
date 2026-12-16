@@ -4,6 +4,7 @@ import SectionHeader from '../components/ui/SectionHeader.vue'
 import ProjectCard from '../components/ProjectCard.vue'
 import ProjectModal from '../components/ProjectModal.vue'
 import { projectCategories, projects } from '../data/projects.js'
+import { useProjectModal } from '../composables/useProjectModal.js'
 import { cn } from '../lib/cn.js'
 
 const activeCategory = ref('Semua')
@@ -13,16 +14,8 @@ const filteredProjects = computed(() => {
   return projects.filter((project) => project.category === activeCategory.value)
 })
 
-const selectedProject = ref(null)
-const isModalOpen = computed(() => selectedProject.value !== null)
-
-const openProject = (project) => {
-  selectedProject.value = project
-}
-
-const closeProject = () => {
-  selectedProject.value = null
-}
+// Satu sumber kebenaran untuk kartu proyek, command palette, dan deep-link URL.
+const { selectedProject, isModalOpen, openProject, closeProject } = useProjectModal()
 
 const resetFilter = () => {
   activeCategory.value = 'Semua'

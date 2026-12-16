@@ -7,10 +7,16 @@ import ExperienceSection from './sections/ExperienceSection.vue'
 import ProjectsSection from './sections/ProjectsSection.vue'
 import EducationActivitySection from './sections/EducationActivitySection.vue'
 import ContactFooter from './sections/ContactFooter.vue'
+import CommandPalette from './components/CommandPalette.vue'
+import DevPerfHud from './components/DevPerfHud.vue'
 import { destroySmoothScroll, initSmoothScroll } from './composables/useSmoothScroll.js'
+import { registerCommandPaletteShortcut } from './composables/useCommandPalette.js'
+import { initProjectModalSync } from './composables/useProjectModal.js'
 
 onMounted(() => {
   initSmoothScroll()
+  registerCommandPaletteShortcut()
+  initProjectModalSync()
 })
 
 onUnmounted(() => {
@@ -28,4 +34,7 @@ onUnmounted(() => {
     <EducationActivitySection />
   </main>
   <ContactFooter />
+
+  <CommandPalette />
+  <DevPerfHud />
 </template>

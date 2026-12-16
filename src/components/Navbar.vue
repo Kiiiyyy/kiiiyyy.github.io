@@ -1,12 +1,20 @@
 <script setup>
 import { onKeyStroke, useIntersectionObserver, useWindowScroll } from '@vueuse/core'
 import { computed, onMounted, ref } from 'vue'
-import { Menu, X } from 'lucide-vue-next'
+import { Menu, Search, X } from 'lucide-vue-next'
 import { cn } from '../lib/cn.js'
 import { scrollProgress, scrollTo } from '../composables/useSmoothScroll.js'
+import { useCommandPalette } from '../composables/useCommandPalette.js'
 
 const { y } = useWindowScroll()
 const isScrolled = computed(() => y.value > 20)
+
+const { open: openCommandPalette } = useCommandPalette()
+
+const isMac =
+  typeof navigator !== 'undefined' &&
+  /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)
+const shortcutLabel = isMac ? '⌘ K' : 'Ctrl K'
 
 const isOpen = ref(false)
 
@@ -94,40 +102,65 @@ onKeyStroke('Escape', () => {
         <span aria-hidden="true">/&gt;</span>
       </a>
 
-      <div class="hidden md:flex items-center gap-6">
-        <ul class="flex items-center gap-6">
-          <li v-for="link in navLinks" :key="link.href">
-            <a
-              :href="link.href"
-              :class="desktopLinkClasses(link.id)"
-              :aria-current="activeSection === link.id ? 'location' : undefined"
-              @click.prevent="navigate(link.href)"
-            >
-              {{ link.label }}
-            </a>
-          </li>
-        </ul>
-        <a
-          href="#kontak"
-          class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
-          :aria-current="activeSection === 'kontak' ? 'location' : undefined"
-          @click.prevent="navigate('#kontak')"
-        >
-          Kontak
-        </a>
-      </div>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="hidden md:flex items-center gap-5">
+          <ul class="flex items-center gap-5">
+            <li v-for="link in navLinks" :key="link.href">
+              <a
+                :href="link.href"
+                :class="desktopLinkClasses(link.id)"
+                :aria-current="activeSection === link.id ? 'location' : undefined"
+                @click.prevent="navigate(link.href)"
+              >
+                {{ link.label }}
+              </a>
+            </li>
+          </ul>
 
-      <button
-        type="button"
-        class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-navy-800 bg-navy-900/80 text-ink-primary transition-colors hover:border-navy-700 md:hidden"
-        :aria-label="isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'"
-        :aria-expanded="isOpen"
-        aria-controls="mobile-menu"
-        @click="isOpen = !isOpen"
-      >
-        <X v-if="isOpen" :size="20" aria-hidden="true" />
-        <Menu v-else :size="20" aria-hidden="true" />
-      </button>
+          <button
+            type="button"
+            class="hidden lg:inline-flex items-center gap-2 rounded-xl border border-navy-800 bg-navy-900/70 px-3 py-2 text-xs font-medium text-ink-secondary transition-colors hover:border-navy-700 hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+            :aria-label="`Buka Command Palette (${shortcutLabel})`"
+            @click="openCommandPalette"
+          >
+            <Search :size="14" aria-hidden="true" />
+            <span>Cari</span>
+            <kbd class="rounded border border-navy-700 bg-navy-950 px-1.5 py-0.5 font-mono text-[10px] text-ink-muted">
+              {{ shortcutLabel }}
+            </kbd>
+          </button>
+
+          <a
+            href="#kontak"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+            :aria-current="activeSection === 'kontak' ? 'location' : undefined"
+            @click.prevent="navigate('#kontak')"
+          >
+            Kontak
+          </a>
+        </div>
+
+        <button
+          type="button"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-navy-800 bg-navy-900/80 text-ink-primary transition-colors hover:border-navy-700 lg:hidden"
+          aria-label="Buka Command Palette"
+          @click="openCommandPalette"
+        >
+          <Search :size="18" aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-navy-800 bg-navy-900/80 text-ink-primary transition-colors hover:border-navy-700 md:hidden"
+          :aria-label="isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'"
+          :aria-expanded="isOpen"
+          aria-controls="mobile-menu"
+          @click="isOpen = !isOpen"
+        >
+          <X v-if="isOpen" :size="20" aria-hidden="true" />
+          <Menu v-else :size="20" aria-hidden="true" />
+        </button>
+      </div>
     </nav>
 
     <div

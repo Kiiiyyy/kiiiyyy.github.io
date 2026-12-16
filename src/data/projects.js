@@ -5,6 +5,7 @@ export const projectCategories = ['Semua', 'Web App', 'Organisasi', 'UI & Fronte
 export const projects = [
   {
     id: 'website-ikte-portal-aspirasi',
+    slug: 'ikte-portal',
     title: 'Website Resmi & Portal Aspirasi IKTE',
     category: 'Organisasi',
     status: 'Live',
@@ -31,6 +32,7 @@ export const projects = [
   },
   {
     id: 'siperu-pgt',
+    slug: 'siperu-pgt',
     title: 'SIPERU PGT (Sistem Peminjaman Ruangan)',
     category: 'Web App',
     status: 'Live',
@@ -57,6 +59,7 @@ export const projects = [
   },
   {
     id: 'website-profil-kopma',
+    slug: 'kopma-profile',
     title: 'Website Profil KOPMA Politeknik Gajah Tunggal',
     category: 'UI & Frontend',
     status: 'Live',
@@ -76,6 +79,7 @@ export const projects = [
   },
   {
     id: 'pkl-timesheet-helper',
+    slug: 'pkl-timesheet-helper',
     title: 'PKL Timesheet Helper',
     category: 'Web App',
     status: 'Live',
