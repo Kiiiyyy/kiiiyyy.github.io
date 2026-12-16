@@ -1,4 +1,6 @@
 <script setup>
+import { useLocale } from '../composables/useLocale.js'
+const { t, pickLocalized } = useLocale()
 import { ref } from 'vue'
 import { ArrowUpRight, Mail } from 'lucide-vue-next'
 import BaseBadge from '../components/ui/BaseBadge.vue'
@@ -55,7 +57,7 @@ const entranceStyle = (index) => ({ '--enter-delay': `${index * 60}ms` })
             :style="entranceStyle(0)"
           >
             <span class="h-1.5 w-1.5 rounded-full bg-accent-cyan" aria-hidden="true"></span>
-            {{ profile.availabilityText }}
+            {{ pickLocalized(profile.availabilityText) }}
           </p>
 
           <h1
@@ -69,11 +71,11 @@ const entranceStyle = (index) => ({ '--enter-delay': `${index * 60}ms` })
             class="hero-entrance mt-3 text-lg sm:text-xl font-medium text-brand-500"
             :style="entranceStyle(2)"
           >
-            {{ profile.roleHeadline }}
+            {{ pickLocalized(profile.roleHeadline) }}
           </p>
 
           <div class="hero-entrance mt-5 flex flex-wrap gap-2" :style="entranceStyle(3)">
-            <BaseBadge v-for="badge in profile.roleBadges" :key="badge">
+            <BaseBadge v-for="badge in pickLocalized(profile.roleBadges)" :key="badge">
               {{ badge }}
             </BaseBadge>
           </div>
@@ -82,12 +84,12 @@ const entranceStyle = (index) => ({ '--enter-delay': `${index * 60}ms` })
             class="hero-entrance mt-6 max-w-xl text-sm sm:text-base leading-relaxed text-ink-secondary"
             :style="entranceStyle(4)"
           >
-            {{ profile.tagline }}
+            {{ pickLocalized(profile.tagline) }}
           </p>
 
           <div class="hero-entrance mt-8 flex flex-wrap gap-3" :style="entranceStyle(5)">
             <BaseButton href="#projects" size="lg" @click="goTo('#projects', $event)">
-              Lihat Projects
+              {{ t('hero.projects') }}
               <ArrowUpRight :size="18" aria-hidden="true" />
             </BaseButton>
             <BaseButton
@@ -97,7 +99,7 @@ const entranceStyle = (index) => ({ '--enter-delay': `${index * 60}ms` })
               @click="goTo('#kontak', $event)"
             >
               <Mail :size="18" aria-hidden="true" />
-              Hubungi Saya
+              {{ t('hero.contact') }}
             </BaseButton>
           </div>
         </div>
@@ -110,7 +112,7 @@ const entranceStyle = (index) => ({ '--enter-delay': `${index * 60}ms` })
             >
               <img
                 :src="profile.avatar"
-                :alt="`Foto profil ${profile.fullName}`"
+                :alt="t('hero.photo', { name: profile.fullName })"
                 width="480"
                 height="600"
                 class="h-auto w-full rounded-xl object-cover"
@@ -121,7 +123,7 @@ const entranceStyle = (index) => ({ '--enter-delay': `${index * 60}ms` })
                 :style="badgeStyle"
               >
                 <span class="h-1.5 w-1.5 rounded-full bg-accent-cyan" aria-hidden="true"></span>
-                {{ profile.location }}
+                {{ pickLocalized(profile.location) }}
               </p>
             </div>
           </div>

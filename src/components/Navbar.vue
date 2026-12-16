@@ -5,6 +5,7 @@ import { Menu, Search, X } from 'lucide-vue-next'
 import { cn } from '../lib/cn.js'
 import { scrollProgress, scrollTo } from '../composables/useSmoothScroll.js'
 import { useCommandPalette } from '../composables/useCommandPalette.js'
+import { useLocale } from '../composables/useLocale.js'
 
 const { y } = useWindowScroll()
 const isScrolled = computed(() => y.value > 20)
@@ -17,13 +18,14 @@ const isMac =
 const shortcutLabel = isMac ? '⌘ K' : 'Ctrl K'
 
 const isOpen = ref(false)
+const { locale, setLocale, t, pickLocalized } = useLocale()
 
 const navLinks = [
-  { label: 'Beranda', id: 'beranda', href: '#beranda' },
-  { label: 'Tentang', id: 'tentang', href: '#tentang' },
-  { label: 'Pengalaman', id: 'pengalaman', href: '#pengalaman' },
-  { label: 'Projects', id: 'projects', href: '#projects' },
-  { label: 'Pendidikan', id: 'pendidikan', href: '#pendidikan' },
+  { key: 'home', id: 'beranda', href: '#beranda' },
+  { key: 'about', id: 'tentang', href: '#tentang' },
+  { key: 'experience', id: 'pengalaman', href: '#pengalaman' },
+  { key: 'projects', id: 'projects', href: '#projects' },
+  { key: 'education', id: 'pendidikan', href: '#pendidikan' },
 ]
 
 const activeSection = ref('beranda')
@@ -90,7 +92,7 @@ onKeyStroke('Escape', () => {
   >
     <nav
       class="mx-auto flex h-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8"
-      aria-label="Navigasi utama"
+      :aria-label="t('nav.aria')"
     >
       <a
         href="#beranda"
@@ -112,7 +114,7 @@ onKeyStroke('Escape', () => {
                 :aria-current="activeSection === link.id ? 'location' : undefined"
                 @click.prevent="navigate(link.href)"
               >
-                {{ link.label }}
+                {{ t(`nav.${link.key}`) }}
               </a>
             </li>
           </ul>
@@ -120,11 +122,11 @@ onKeyStroke('Escape', () => {
           <button
             type="button"
             class="hidden lg:inline-flex items-center gap-2 rounded-xl border border-navy-800 bg-navy-900/70 px-3 py-2 text-xs font-medium text-ink-secondary transition-colors hover:border-navy-700 hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
-            :aria-label="`Buka Command Palette (${shortcutLabel})`"
+            :aria-label="`${t('nav.searchAria')} (${shortcutLabel})`"
             @click="openCommandPalette"
           >
             <Search :size="14" aria-hidden="true" />
-            <span>Cari</span>
+            <span>{{ t('nav.search') }}</span>
             <kbd class="rounded border border-navy-700 bg-navy-950 px-1.5 py-0.5 font-mono text-[10px] text-ink-muted">
               {{ shortcutLabel }}
             </kbd>
@@ -136,14 +138,18 @@ onKeyStroke('Escape', () => {
             :aria-current="activeSection === 'kontak' ? 'location' : undefined"
             @click.prevent="navigate('#kontak')"
           >
-            Kontak
+            {{ t('nav.contact') }}
           </a>
+        </div>
+
+        <div role="group" :aria-label="t('nav.locale')" class="inline-flex shrink-0 rounded-full border border-navy-800 bg-navy-900 p-0.5">
+          <button v-for="lang in ['id', 'en']" :key="lang" type="button" :aria-pressed="locale === lang" :class="cn('rounded-full px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors', locale === lang ? 'bg-brand-500 text-white' : 'text-ink-secondary hover:text-ink-primary')" @click="setLocale(lang)">{{ lang.toUpperCase() }}</button>
         </div>
 
         <button
           type="button"
           class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-navy-800 bg-navy-900/80 text-ink-primary transition-colors hover:border-navy-700 lg:hidden"
-          aria-label="Buka Command Palette"
+          :aria-label="t('nav.searchAria')"
           @click="openCommandPalette"
         >
           <Search :size="18" aria-hidden="true" />
@@ -152,7 +158,7 @@ onKeyStroke('Escape', () => {
         <button
           type="button"
           class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-navy-800 bg-navy-900/80 text-ink-primary transition-colors hover:border-navy-700 md:hidden"
-          :aria-label="isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'"
+          :aria-label="isOpen ? t('nav.menuClose') : t('nav.menuOpen')"
           :aria-expanded="isOpen"
           aria-controls="mobile-menu"
           @click="isOpen = !isOpen"
@@ -176,7 +182,7 @@ onKeyStroke('Escape', () => {
             :aria-current="activeSection === link.id ? 'location' : undefined"
             @click.prevent="navigate(link.href)"
           >
-            {{ link.label }}
+            {{ t(`nav.${link.key}`) }}
           </a>
         </li>
         <li class="pt-2">
@@ -186,8 +192,13 @@ onKeyStroke('Escape', () => {
             :aria-current="activeSection === 'kontak' ? 'location' : undefined"
             @click.prevent="navigate('#kontak')"
           >
-            Kontak
+            {{ t('nav.contact') }}
           </a>
+        </li>
+        <li class="pt-2">
+          <div role="group" :aria-label="t('nav.locale')" class="inline-flex rounded-full border border-navy-800 bg-navy-900 p-0.5">
+            <button v-for="lang in ['id', 'en']" :key="lang" type="button" :aria-pressed="locale === lang" :class="cn('rounded-full px-3 py-1.5 font-mono text-xs font-semibold transition-colors', locale === lang ? 'bg-brand-500 text-white' : 'text-ink-secondary hover:text-ink-primary')" @click="setLocale(lang)">{{ lang.toUpperCase() }}</button>
+          </div>
         </li>
       </ul>
     </div>

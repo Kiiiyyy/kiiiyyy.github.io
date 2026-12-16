@@ -5,6 +5,8 @@ import { Check, Copy, ExternalLink, Github, X } from 'lucide-vue-next'
 import BaseBadge from './ui/BaseBadge.vue'
 import BaseButton from './ui/BaseButton.vue'
 import { startScroll, stopScroll } from '../composables/useSmoothScroll.js'
+import { useLocale } from '../composables/useLocale.js'
+const { t, pickLocalized } = useLocale()
 
 const props = defineProps({
   project: {
@@ -129,9 +131,9 @@ const fallbackCopy = (text) => {
 }
 
 const copyLabel = computed(() => {
-  if (copyState.value === 'copied') return 'Link Tersalin'
-  if (copyState.value === 'error') return 'Gagal Salin'
-  return 'Salin Link'
+  if (copyState.value === 'copied') return t('modal.copied')
+  if (copyState.value === 'error') return t('modal.failed')
+  return t('modal.copy')
 })
 
 const copyLink = async () => {
@@ -157,14 +159,20 @@ const copyLink = async () => {
 const statusStyles = {
   Live: 'border-accent-cyan/30 bg-accent-cyan/10 text-accent-cyan',
   Aktif: 'border-brand-500/30 bg-brand-500/10 text-brand-500',
+  Active: 'border-brand-500/30 bg-brand-500/10 text-brand-500',
   Internal: 'border-navy-700 bg-navy-850 text-ink-secondary',
   Eksperimen: 'border-accent-cyan/30 bg-accent-cyan/10 text-accent-cyan',
+  Experimental: 'border-accent-cyan/30 bg-accent-cyan/10 text-accent-cyan',
   'Studi Kasus PKL (non-NDA)': 'border-navy-700 bg-navy-850 text-ink-secondary',
+  'Internship Case Study (non-NDA)': 'border-navy-700 bg-navy-850 text-ink-secondary',
 }
 
 const statusStyle = computed(
-  () => statusStyles[props.project?.status] ?? statusStyles.Internal,
+  () => statusStyles[pickLocalized(props.project?.status)] ?? statusStyles.Internal,
 )
+const statusKeys = { Live: 'live', Aktif: 'active', Active: 'active', Internal: 'internal', Eksperimen: 'experimental', Experimental: 'experimental', 'Studi Kasus PKL (non-NDA)': 'caseStudy', 'Internship Case Study (non-NDA)': 'caseStudy' }
+const statusKey = computed(() => statusKeys[pickLocalized(props.project?.status)] ?? 'internal')
+const localizedHighlights = computed(() => pickLocalized(props.project?.highlights) ?? [])
 
 const isUsableLink = (url) => Boolean(url) && url !== '#'
 
@@ -200,12 +208,12 @@ const hasDemo = computed(() => isUsableLink(props.project?.demoUrl))
         >
           <div class="flex items-start justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
-              <BaseBadge>{{ project.category }}</BaseBadge>
+              <BaseBadge>{{ pickLocalized(project.category) }}</BaseBadge>
               <span
                 class="inline-flex items-center rounded-full border px-3 py-1 font-mono text-xs"
                 :class="statusStyle"
               >
-                {{ project.status }}
+                 {{ t(`common.${statusKey.value}`) }}
               </span>
             </div>
 
@@ -213,7 +221,7 @@ const hasDemo = computed(() => isUsableLink(props.project?.demoUrl))
               <button
                 type="button"
                 class="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-navy-800 px-2.5 text-xs font-semibold text-ink-secondary transition-colors hover:border-navy-700 hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:px-3"
-                :aria-label="copyState === 'copied' ? 'Link proyek tersalin' : 'Salin link proyek'"
+                :aria-label="copyLabel"
                 @click="copyLink"
               >
                 <Check
@@ -228,7 +236,7 @@ const hasDemo = computed(() => isUsableLink(props.project?.demoUrl))
 
               <button
                 type="button"
-                aria-label="Tutup detail proyek"
+                :aria-label="t('modal.close')"
                 class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-navy-800 text-ink-secondary transition-colors hover:border-navy-700 hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
                 @click="close"
               >
@@ -243,32 +251,32 @@ const hasDemo = computed(() => isUsableLink(props.project?.demoUrl))
             role="status"
             aria-live="polite"
           >
-            Link Tersalin
+            {{ t('modal.copied') }}
           </p>
 
           <h2 id="project-modal-title" class="mt-4 text-2xl font-bold tracking-tight text-ink-primary">
-            {{ project.title }}
+            {{ pickLocalized(project.title) }}
           </h2>
-          <p class="mt-1 font-mono text-xs text-ink-muted">{{ project.role }}</p>
+          <p class="mt-1 font-mono text-xs text-ink-muted">{{ pickLocalized(project.role) }}</p>
 
-          <p class="mt-4 text-sm leading-relaxed text-ink-secondary">{{ project.description }}</p>
+          <p class="mt-4 text-sm leading-relaxed text-ink-secondary">{{ pickLocalized(project.description) }}</p>
 
-          <div v-if="project.highlights.length" class="mt-6">
-            <h3 class="font-mono text-xs uppercase tracking-widest text-accent-cyan">Highlight</h3>
+          <div v-if="localizedHighlights.length" class="mt-6">
+            <h3 class="font-mono text-xs uppercase tracking-widest text-accent-cyan">{{ t('modal.highlight') }}</h3>
             <ul class="mt-3 space-y-2">
               <li
-                v-for="highlight in project.highlights"
+                v-for="highlight in localizedHighlights"
                 :key="highlight"
                 class="flex items-start gap-2.5 text-sm leading-relaxed text-ink-secondary"
               >
                 <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" aria-hidden="true"></span>
-                <span>{{ highlight }}</span>
+                <span>{{ pickLocalized(highlight) }}</span>
               </li>
             </ul>
           </div>
 
           <div class="mt-6">
-            <h3 class="font-mono text-xs uppercase tracking-widest text-accent-cyan">Tech Stack</h3>
+            <h3 class="font-mono text-xs uppercase tracking-widest text-accent-cyan">{{ t('modal.tech') }}</h3>
             <div class="mt-3 flex flex-wrap gap-2">
               <BaseBadge v-for="tech in project.techStack" :key="tech" variant="neutral">
                 {{ tech }}
@@ -279,15 +287,15 @@ const hasDemo = computed(() => isUsableLink(props.project?.demoUrl))
           <div v-if="hasDemo || hasRepo" class="mt-7 flex flex-wrap gap-3">
             <BaseButton v-if="hasDemo" :href="project.demoUrl" external>
               <ExternalLink :size="16" aria-hidden="true" />
-              Live Demo
+              {{ t('modal.demo') }}
             </BaseButton>
             <BaseButton v-if="hasRepo" :href="project.repoUrl" external variant="secondary">
               <Github :size="16" aria-hidden="true" />
-              Repository
+              {{ t('modal.repository') }}
             </BaseButton>
           </div>
           <p v-else class="mt-7 text-xs text-ink-muted">
-            Link demo dan repository belum tersedia untuk proyek ini.
+            {{ t('modal.unavailable') }}
           </p>
         </div>
       </div>

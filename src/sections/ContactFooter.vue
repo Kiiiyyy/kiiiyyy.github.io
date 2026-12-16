@@ -1,4 +1,6 @@
 <script setup>
+import { useLocale } from '../composables/useLocale.js'
+const { t, pickLocalized } = useLocale()
 import { onUnmounted, ref } from 'vue'
 import { useClipboard, useWindowScroll } from '@vueuse/core'
 import {
@@ -63,10 +65,10 @@ const copyEmail = async () => {
       fallbackCopy(profile.email)
     }
     copyState.value = 'copied'
-    copyMessage.value = 'Email berhasil disalin ke clipboard.'
+    copyMessage.value = t('contact.copySuccess')
   } catch {
     copyState.value = 'error'
-    copyMessage.value = `Clipboard tidak tersedia. Salin manual: ${profile.email}`
+    copyMessage.value = t('contact.copyError', { email: profile.email })
   }
 
   if (resetTimer) clearTimeout(resetTimer)
@@ -92,14 +94,13 @@ const year = new Date().getFullYear()
       <div class="bg-navy-900 border border-navy-800 rounded-2xl p-6 sm:p-10">
         <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
           <div class="lg:col-span-7">
-            <SectionHeader
-              eyebrow="Kontak"
-              title="Punya ide proyek atau peluang kolaborasi?"
-              :description="profile.availabilityText"
+      <SectionHeader
+              :eyebrow="t('contact.eyebrow')"
+              :title="t('contact.title')"
+              :description="pickLocalized(profile.availabilityText)"
             />
             <p class="mt-3 text-sm leading-relaxed text-ink-secondary">
-              Kirim pesan lewat WhatsApp atau salin email saya. Saya akan membalas secepatnya
-              untuk diskusi kebutuhan web, kerja sama tim, maupun proyek kampus.
+              {{ t('contact.intro') }}
             </p>
           </div>
 
@@ -107,12 +108,12 @@ const year = new Date().getFullYear()
             <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
               <BaseButton :href="whatsappHref" external size="lg">
                 <MessageCircle :size="18" aria-hidden="true" />
-                Chat WhatsApp
+                {{ t('contact.chat') }}
               </BaseButton>
               <BaseButton variant="secondary" size="lg" @click="copyEmail">
                 <Check v-if="copyState === 'copied'" :size="18" aria-hidden="true" />
                 <Copy v-else :size="18" aria-hidden="true" />
-                {{ copyState === 'copied' ? 'Email Tersalin' : 'Salin Email' }}
+                {{ copyState === 'copied' ? t('contact.copied') : t('contact.email') }}
               </BaseButton>
             </div>
             <p class="mt-3 text-xs text-ink-muted">{{ profile.email }}</p>
@@ -129,7 +130,7 @@ const year = new Date().getFullYear()
         </div>
 
         <div class="mt-8 border-t border-navy-800/80 pt-6">
-          <p class="font-mono text-xs uppercase tracking-widest text-ink-muted">Terhubung</p>
+          <p class="font-mono text-xs uppercase tracking-widest text-ink-muted">{{ t('contact.connected') }}</p>
           <div class="mt-3 flex flex-wrap gap-2">
             <a
               v-for="social in profile.socials"
@@ -138,7 +139,7 @@ const year = new Date().getFullYear()
               target="_blank"
               rel="noopener noreferrer"
               class="inline-flex items-center gap-2 rounded-xl border border-navy-700 bg-navy-950 px-4 py-2 text-sm font-semibold text-ink-secondary transition-colors hover:border-brand-500/60 hover:text-ink-primary"
-              :aria-label="`Buka ${social.label} ${profile.fullName}`"
+              :aria-label="t('footer.social', { label: social.label, name: profile.fullName })"
             >
               <component :is="getSocialIcon(social.icon)" :size="16" aria-hidden="true" />
               {{ social.label }}
@@ -157,17 +158,17 @@ const year = new Date().getFullYear()
         <p class="text-sm text-ink-secondary">
           &copy; {{ year }} {{ profile.fullName }}
         </p>
-        <p class="mt-1 text-xs text-ink-muted">{{ profile.location }}</p>
+        <p class="mt-1 text-xs text-ink-muted">{{ pickLocalized(profile.location) }}</p>
       </div>
 
       <button
         type="button"
-        aria-label="Kembali ke atas"
+        :aria-label="t('contact.backTopAria')"
         class="inline-flex items-center gap-2 self-start rounded-xl border border-navy-800 bg-navy-900 px-4 py-2 text-sm font-semibold text-ink-secondary transition-colors hover:border-navy-700 hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:self-auto"
         @click="scrollToTop"
       >
         <ArrowUp :size="16" aria-hidden="true" />
-        Kembali ke Atas
+        {{ t('contact.backTop') }}
       </button>
     </div>
   </footer>
@@ -183,7 +184,7 @@ const year = new Date().getFullYear()
     <button
       v-if="y > 400"
       type="button"
-      aria-label="Kembali ke atas"
+      :aria-label="t('contact.backTopAria')"
       class="fixed bottom-5 right-5 z-40 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-navy-700 bg-navy-900/90 text-ink-secondary backdrop-blur-sm transition-colors hover:border-brand-500/60 hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
       @click="scrollToTop"
     >

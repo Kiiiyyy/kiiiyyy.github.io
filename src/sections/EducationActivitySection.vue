@@ -1,4 +1,6 @@
 <script setup>
+import { useLocale } from '../composables/useLocale.js'
+const { t, pickLocalized } = useLocale()
 import { ref } from 'vue'
 import { Award, Code2, ExternalLink, Network, Terminal } from 'lucide-vue-next'
 import SectionHeader from '../components/ui/SectionHeader.vue'
@@ -33,8 +35,8 @@ const getLogoIcon = (icon) => logoIcons[icon] ?? Award
 const hasLink = (url) => Boolean(url) && url !== '#'
 
 const tabs = [
-  { id: 'pendidikan', label: 'Pendidikan', count: educations.length },
-  { id: 'aktivitas', label: 'Aktivitas & Organisasi', count: activities.length },
+  { id: 'pendidikan', key: 'education', count: educations.length },
+  { id: 'aktivitas', key: 'activityTab', count: activities.length },
 ]
 
 const activeTab = ref('pendidikan')
@@ -62,14 +64,14 @@ const selectTab = (id) => {
   <section id="pendidikan" class="scroll-mt-20 py-20 lg:py-28 border-t border-navy-800/60">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
       <SectionHeader
-        eyebrow="Latar Belakang"
-        title="Pendidikan & Aktivitas"
-        description="Perjalanan pendidikan formal dan kegiatan organisasi yang membentuk cara saya bekerja hari ini."
+        :eyebrow="t('education.eyebrow')"
+        :title="t('education.title')"
+        :description="t('education.description')"
       />
 
       <div
         role="tablist"
-        aria-label="Pilih kategori latar belakang"
+          :aria-label="t('education.title')"
         class="mt-8 flex flex-wrap gap-2"
       >
         <button
@@ -84,7 +86,7 @@ const selectTab = (id) => {
           :class="tabButtonClasses(activeTab === tab.id)"
           @click="selectTab(tab.id)"
         >
-          {{ tab.label }}
+          {{ t(`education.${tab.key}`) }}
           <span :class="countClasses(activeTab === tab.id)">{{ tab.count }}</span>
         </button>
       </div>
@@ -110,7 +112,7 @@ const selectTab = (id) => {
             >
               <img
                 :src="item.logo"
-                :alt="`Logo ${item.school}`"
+                :alt="pickLocalized(item.school)"
                 width="64"
                 height="64"
                 class="h-full w-full rounded-lg object-contain"
@@ -118,21 +120,21 @@ const selectTab = (id) => {
               />
             </div>
             <div class="min-w-0">
-              <h3 class="text-lg font-semibold text-ink-primary">{{ item.school }}</h3>
-              <p class="mt-1 font-mono text-xs text-accent-cyan">{{ item.period }}</p>
-              <p v-if="item.major" class="mt-1 text-sm text-ink-secondary">{{ item.major }}</p>
-              <p v-if="item.location" class="mt-1 text-xs text-ink-muted">{{ item.location }}</p>
+              <h3 class="text-lg font-semibold text-ink-primary">{{ pickLocalized(item.school) }}</h3>
+              <p class="mt-1 font-mono text-xs text-accent-cyan">{{ pickLocalized(item.period) }}</p>
+              <p v-if="item.major" class="mt-1 text-sm text-ink-secondary">{{ pickLocalized(item.major) }}</p>
+              <p v-if="item.location" class="mt-1 text-xs text-ink-muted">{{ pickLocalized(item.location) }}</p>
             </div>
           </div>
 
-          <p class="mt-4 text-sm leading-relaxed text-ink-secondary">{{ item.description }}</p>
+          <p class="mt-4 text-sm leading-relaxed text-ink-secondary">{{ pickLocalized(item.description) }}</p>
 
           <ul
-            v-if="item.highlights && item.highlights.length"
+            v-if="pickLocalized(item.highlights)?.length"
             class="mt-4 space-y-2 border-t border-navy-800/80 pt-4"
           >
             <li
-              v-for="highlight in item.highlights"
+              v-for="highlight in pickLocalized(item.highlights)"
               :key="highlight"
               class="flex items-start gap-2.5 text-sm leading-relaxed text-ink-secondary"
             >
@@ -140,7 +142,7 @@ const selectTab = (id) => {
                 class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-cyan"
                 aria-hidden="true"
               ></span>
-              <span>{{ highlight }}</span>
+              <span>{{ pickLocalized(highlight) }}</span>
             </li>
           </ul>
 
@@ -150,9 +152,9 @@ const selectTab = (id) => {
             target="_blank"
             rel="noopener noreferrer"
             class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-500 transition-colors hover:text-brand-600"
-            :aria-label="`Lihat detail ${item.school}`"
+            :aria-label="t('footer.detail', { name: pickLocalized(item.school) })"
           >
-            Lihat detail
+            {{ t('education.detailsAction') }}
             <ExternalLink :size="14" aria-hidden="true" />
           </a>
         </article>
@@ -180,7 +182,7 @@ const selectTab = (id) => {
               <img
                 v-if="item.logo"
                 :src="item.logo"
-                :alt="`Logo ${item.name}`"
+                :alt="pickLocalized(item.name)"
                 width="64"
                 height="64"
                 class="h-full w-full rounded-lg object-contain"
@@ -195,13 +197,13 @@ const selectTab = (id) => {
               />
             </div>
             <div class="min-w-0">
-              <h3 class="text-lg font-semibold text-ink-primary">{{ item.name }}</h3>
-              <p class="mt-1 font-mono text-xs text-accent-cyan">{{ item.period }}</p>
-              <p class="mt-1 text-sm text-ink-secondary">{{ item.role }}</p>
+              <h3 class="text-lg font-semibold text-ink-primary">{{ pickLocalized(item.name) }}</h3>
+              <p class="mt-1 font-mono text-xs text-accent-cyan">{{ pickLocalized(item.period) }}</p>
+              <p class="mt-1 text-sm text-ink-secondary">{{ pickLocalized(item.role) }}</p>
             </div>
           </div>
 
-          <p class="mt-4 text-sm leading-relaxed text-ink-secondary">{{ item.description }}</p>
+          <p class="mt-4 text-sm leading-relaxed text-ink-secondary">{{ pickLocalized(item.description) }}</p>
 
           <a
             v-if="hasLink(item.url)"
@@ -209,9 +211,9 @@ const selectTab = (id) => {
             target="_blank"
             rel="noopener noreferrer"
             class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-500 transition-colors hover:text-brand-600"
-            :aria-label="`Buka tautan ${item.name}`"
+            :aria-label="t('footer.visit', { name: pickLocalized(item.name) })"
           >
-            Kunjungi
+            {{ t('education.visitAction') }}
             <ExternalLink :size="14" aria-hidden="true" />
           </a>
         </article>

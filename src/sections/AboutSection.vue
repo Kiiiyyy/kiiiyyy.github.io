@@ -1,4 +1,6 @@
 <script setup>
+import { useLocale } from '../composables/useLocale.js'
+const { t, pickLocalized } = useLocale()
 import { ref } from 'vue'
 import {
   Github,
@@ -24,9 +26,9 @@ const socialIcons = {
 const getSocialIcon = (icon) => socialIcons[icon] ?? MessageCircle
 
 const infoItems = [
-  { icon: GraduationCap, label: 'Kampus', value: profile.campus },
-  { icon: MapPin, label: 'Lokasi', value: profile.location },
-  { icon: Heart, label: 'Hobi', value: profile.hobbies },
+  { icon: GraduationCap, key: 'campus', value: profile.campus },
+  { icon: MapPin, key: 'location', value: profile.location },
+  { icon: Heart, key: 'hobbies', value: profile.hobbies },
 ]
 
 // Bingkai foto jadi acuan ukur, gambar di dalamnya yang bergeser (inner-frame parallax).
@@ -48,9 +50,9 @@ const { revealStyle: highlightsRevealStyle } = useScrollReveal(highlightsRef, { 
   <section id="tentang" class="scroll-mt-20 py-20 lg:py-28">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
       <SectionHeader
-        eyebrow="Tentang Saya"
-        title="Membangun web yang rapi, dari antarmuka sampai alurnya"
-        description="Sedikit cerita tentang latar belakang, fokus belajar, dan hal yang saya kerjakan sekarang."
+        :eyebrow="t('about.eyebrow')"
+        :title="t('about.title')"
+        :description="t('about.description')"
       />
 
       <div class="mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
@@ -59,7 +61,7 @@ const { revealStyle: highlightsRevealStyle } = useScrollReveal(highlightsRef, { 
             <div ref="photoFrameRef" class="aspect-4/5 overflow-hidden rounded-xl bg-navy-950">
               <img
                 :src="profile.aboutPhoto"
-                :alt="`Foto ${profile.fullName}`"
+                :alt="t('hero.photo', { name: profile.fullName })"
                 width="480"
                 height="560"
                 class="h-full w-full scale-110 object-cover"
@@ -73,11 +75,11 @@ const { revealStyle: highlightsRevealStyle } = useScrollReveal(highlightsRef, { 
         <div ref="contentRef" class="lg:col-span-7" :style="contentRevealStyle">
           <div class="space-y-4">
             <p
-              v-for="(paragraph, index) in profile.summary"
+              v-for="(paragraph, index) in pickLocalized(profile.summary)"
               :key="index"
               class="text-sm sm:text-base leading-relaxed text-ink-secondary"
             >
-              {{ paragraph }}
+              {{ pickLocalized(paragraph) }}
             </p>
           </div>
 
@@ -87,26 +89,26 @@ const { revealStyle: highlightsRevealStyle } = useScrollReveal(highlightsRef, { 
             :style="highlightsRevealStyle"
           >
             <li
-              v-for="item in profile.highlights"
+              v-for="item in pickLocalized(profile.highlights)"
               :key="item.label"
               class="bg-navy-900 border border-navy-800 rounded-xl p-4"
             >
               <p class="font-mono text-xs uppercase tracking-wider text-accent-cyan">
-                {{ item.label }}
+                {{ pickLocalized(item.label) }}
               </p>
-              <p class="mt-2 text-sm font-semibold text-ink-primary">{{ item.value }}</p>
+              <p class="mt-2 text-sm font-semibold text-ink-primary">{{ pickLocalized(item.value) }}</p>
             </li>
           </ul>
 
           <ul class="mt-6 space-y-2">
             <li
               v-for="item in infoItems"
-              :key="item.label"
+              :key="item.key"
               class="flex items-center gap-3 text-sm text-ink-secondary"
             >
               <component :is="item.icon" :size="16" class="shrink-0 text-ink-muted" aria-hidden="true" />
-              <span class="text-ink-muted">{{ item.label }}:</span>
-              <span class="text-ink-primary">{{ item.value }}</span>
+              <span class="text-ink-muted">{{ t(`about.${item.key}`) }}:</span>
+              <span class="text-ink-primary">{{ pickLocalized(item.value) }}</span>
             </li>
           </ul>
 
@@ -118,7 +120,7 @@ const { revealStyle: highlightsRevealStyle } = useScrollReveal(highlightsRef, { 
               target="_blank"
               rel="noopener noreferrer"
               class="inline-flex items-center gap-2 rounded-xl border border-navy-700 bg-navy-900 px-4 py-2 text-sm font-semibold text-ink-primary transition-colors hover:border-brand-500/60 hover:bg-navy-850"
-              :aria-label="`Buka ${social.label} ${profile.fullName}`"
+              :aria-label="t('footer.social', { label: social.label, name: profile.fullName })"
             >
               <component :is="getSocialIcon(social.icon)" :size="16" aria-hidden="true" />
               {{ social.label }}

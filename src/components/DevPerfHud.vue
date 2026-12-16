@@ -3,6 +3,8 @@ import { computed, onUnmounted } from 'vue'
 import { X } from 'lucide-vue-next'
 import { cn } from '../lib/cn.js'
 import { useDevHud } from '../composables/useDevHud.js'
+import { useLocale } from '../composables/useLocale.js'
+const { t } = useLocale()
 
 const {
   isHudVisible,
@@ -46,7 +48,7 @@ onUnmounted(() => {
     >
       <aside
         v-if="isHudVisible"
-        aria-label="Dev performance HUD"
+        :aria-label="t('hud.aria')"
         class="fixed bottom-5 left-5 z-50 w-64 max-w-[calc(100vw-2.5rem)] rounded-xl border border-navy-800 bg-navy-950/90 p-3.5 font-mono text-[11px] shadow-xl backdrop-blur-md"
       >
         <div class="flex items-center justify-between gap-2">
@@ -56,7 +58,7 @@ onUnmounted(() => {
           </p>
           <button
             type="button"
-            aria-label="Tutup Dev HUD"
+            :aria-label="t('hud.close')"
             class="inline-flex h-6 w-6 items-center justify-center rounded-md border border-navy-800 text-ink-muted transition-colors hover:border-navy-700 hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
             @click="closeHud"
           >
@@ -66,45 +68,45 @@ onUnmounted(() => {
 
         <dl class="mt-3 space-y-1.5">
           <div class="flex items-center justify-between gap-3">
-            <dt class="text-ink-muted">FPS</dt>
+            <dt class="text-ink-muted">{{ t('hud.fps') }}</dt>
             <dd :class="cn('font-semibold tabular-nums', fpsStyle)">{{ fps }}</dd>
           </div>
 
           <div class="flex items-center justify-between gap-3">
-            <dt class="text-ink-muted">Viewport</dt>
+            <dt class="text-ink-muted">{{ t('hud.viewport') }}</dt>
             <dd class="tabular-nums text-ink-primary">
               <span class="text-accent-cyan">{{ breakpoint }}</span>
               <span class="text-ink-muted"> · </span>
-              {{ viewport }} px
+              {{ t('hud.pixels', { value: viewport }) }}
             </dd>
           </div>
 
           <div class="flex items-center justify-between gap-3">
-            <dt class="text-ink-muted">Scroll</dt>
+            <dt class="text-ink-muted">{{ t('hud.scroll') }}</dt>
             <dd class="tabular-nums text-ink-primary">
               {{ scrollPercent }}%
               <span class="text-ink-muted"> · </span>
-              {{ scrollY }} px
+              {{ t('hud.pixels', { value: scrollY }) }}
             </dd>
           </div>
 
           <div class="flex items-center justify-between gap-3">
-            <dt class="text-ink-muted">Engine</dt>
+            <dt class="text-ink-muted">{{ t('hud.engine') }}</dt>
             <dd :class="engine === 'Lenis Smooth' ? 'text-accent-cyan' : 'text-ink-primary'">
               {{ engine }}
             </dd>
           </div>
 
           <div class="flex items-center justify-between gap-3">
-            <dt class="text-ink-muted">Motion</dt>
+            <dt class="text-ink-muted">{{ t('hud.motion') }}</dt>
             <dd :class="isReducedMotion ? 'text-amber-400' : 'text-ink-primary'">
-              {{ isReducedMotion ? 'Reduced' : 'Normal' }}
+              {{ isReducedMotion ? t('hud.reduced') : t('hud.normal') }}
             </dd>
           </div>
 
           <div class="flex items-center justify-between gap-3">
-            <dt class="text-ink-muted">DOM</dt>
-            <dd class="tabular-nums text-ink-primary">{{ domNodes }} nodes</dd>
+            <dt class="text-ink-muted">{{ t('hud.dom') }}</dt>
+            <dd class="tabular-nums text-ink-primary">{{ t('hud.nodes', { value: domNodes }) }}</dd>
           </div>
         </dl>
       </aside>

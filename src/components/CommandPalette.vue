@@ -23,10 +23,12 @@ import { useCommandPalette } from '../composables/useCommandPalette.js'
 import { useProjectModal } from '../composables/useProjectModal.js'
 import { useDevHud } from '../composables/useDevHud.js'
 import { scrollTo, startScroll, stopScroll } from '../composables/useSmoothScroll.js'
+import { useLocale } from '../composables/useLocale.js'
 
 const { isOpen, close } = useCommandPalette()
 const { openProject } = useProjectModal()
 const { isHudVisible, toggleHud } = useDevHud()
+const { locale, toggleLocale, t, pickLocalized } = useLocale()
 
 const query = ref('')
 const activeIndex = ref(0)
@@ -95,7 +97,7 @@ const copyText = async (text, successMessage) => {
     }
     setStatus(successMessage)
   } catch {
-    setStatus('Clipboard tidak tersedia di browser ini.')
+    setStatus(t('cmdk.copyFailed'))
   }
 }
 
@@ -123,57 +125,57 @@ const openProjectFromPalette = (project) => {
 
 const toggleHudCommand = () => {
   toggleHud()
-  setStatus(isHudVisible.value ? 'Dev / Perf HUD aktif' : 'Dev / Perf HUD nonaktif')
+  setStatus(isHudVisible.value ? t('cmdk.statusOn') : t('cmdk.statusOff'))
 }
 
 const buildGroups = () => [
   {
-    name: 'Navigasi',
+    name: t('cmdk.groups.nav'),
     items: [
       {
         id: 'nav-beranda',
-        label: 'Beranda',
-        subtitle: 'Kembali ke bagian paling atas',
+        label: t('nav.home'),
+        subtitle: t('cmdk.navHome'),
         keywords: 'home hero awal beranda',
         icon: House,
         run: () => goToSection('#beranda'),
       },
       {
         id: 'nav-tentang',
-        label: 'Tentang',
-        subtitle: 'Profil, fokus, dan ringkasan singkat',
+        label: t('nav.about'),
+        subtitle: t('cmdk.navAbout'),
         keywords: 'about tentang profil bio',
         icon: User,
         run: () => goToSection('#tentang'),
       },
       {
         id: 'nav-pengalaman',
-        label: 'Pengalaman',
-        subtitle: 'Pengalaman kerja dan tech stack',
+        label: t('nav.experience'),
+        subtitle: t('cmdk.navExperience'),
         keywords: 'experience pengalaman kerja magang pkl',
         icon: Briefcase,
         run: () => goToSection('#pengalaman'),
       },
       {
         id: 'nav-projects',
-        label: 'Projects',
-        subtitle: 'Kumpulan proyek pilihan',
+        label: t('nav.projects'),
+        subtitle: t('cmdk.navProjects'),
         keywords: 'projects proyek portfolio karya',
         icon: FolderGit2,
         run: () => goToSection('#projects'),
       },
       {
         id: 'nav-pendidikan',
-        label: 'Pendidikan & Aktivitas',
-        subtitle: 'Riwayat pendidikan dan organisasi',
+        label: t('nav.education'),
+        subtitle: t('cmdk.navEducation'),
         keywords: 'pendidikan aktivitas education activity organisasi kampus',
         icon: GraduationCap,
         run: () => goToSection('#pendidikan'),
       },
       {
         id: 'nav-kontak',
-        label: 'Kontak',
-        subtitle: 'WhatsApp, email, dan sosial media',
+        label: t('nav.contact'),
+        subtitle: t('cmdk.navContact'),
         keywords: 'kontak contact hubungi email whatsapp',
         icon: Mail,
         run: () => goToSection('#kontak'),
@@ -181,47 +183,48 @@ const buildGroups = () => [
     ],
   },
   {
-    name: 'Proyek — Deep-Link',
+    name: t('cmdk.groups.projects'),
     items: projects.map((project) => ({
       id: `project-${project.slug}`,
-      label: project.title,
-      subtitle: `${project.category} · ${project.role}`,
-      keywords: `${project.slug} ${project.id} ${project.category} ${project.tagline} proyek project`,
+        label: pickLocalized(project.title),
+        subtitle: `${pickLocalized(project.category)} · ${pickLocalized(project.role)}`,
+       keywords: `${project.slug} ${project.id} ${pickLocalized(project.category)} ${pickLocalized(project.tagline)} ${pickLocalized(project.title, 'id')} ${pickLocalized(project.title, 'en')} proyek project`,
       icon: FolderGit2,
       run: () => openProjectFromPalette(project),
     })),
   },
   {
-    name: 'Aksi Cepat',
+    name: t('cmdk.groups.quick'),
     items: [
+      { id: 'switch-language', label: t('cmdk.switch'), subtitle: t('cmdk.language', { locale: locale.value.toUpperCase() }), keywords: 'language bahasa switch ganti id en', icon: Search, badge: locale.value.toUpperCase(), run: toggleLocale },
       {
         id: 'copy-email',
-        label: 'Salin Email',
+        label: t('cmdk.copyEmail'),
         subtitle: profile.email,
         keywords: 'salin copy email kontak',
         icon: Mail,
-        run: () => copyText(profile.email, `Email tersalin: ${profile.email}`),
+        run: () => copyText(profile.email, t('cmdk.emailCopied', { email: profile.email })),
       },
       {
         id: 'open-github',
-        label: 'Buka GitHub',
-        subtitle: 'Repository dan eksperimen kode',
+        label: t('cmdk.github'),
+        subtitle: t('cmdk.githubHint'),
         keywords: 'github git repo kode',
         icon: Github,
         run: () => openExternal(github?.href),
       },
       {
         id: 'open-linkedin',
-        label: 'Buka LinkedIn',
-        subtitle: 'Profil profesional',
+        label: t('cmdk.linkedin'),
+        subtitle: t('cmdk.linkedinHint'),
         keywords: 'linkedin kerja profesional',
         icon: Linkedin,
         run: () => openExternal(linkedin?.href),
       },
       {
         id: 'open-whatsapp',
-        label: 'Chat WhatsApp',
-        subtitle: 'Diskusi cepat via WhatsApp',
+        label: t('cmdk.whatsapp'),
+        subtitle: t('cmdk.whatsappHint'),
         keywords: 'whatsapp wa chat pesan kontak',
         icon: MessageCircle,
         run: () => openExternal(whatsapp?.href),
@@ -229,12 +232,12 @@ const buildGroups = () => [
     ],
   },
   {
-    name: 'Developer Tools',
+    name: t('cmdk.groups.tools'),
     items: [
       {
         id: 'toggle-hud',
-        label: 'Toggle Dev / Perf HUD',
-        subtitle: 'Pantau FPS, viewport, scroll, dan DOM',
+        label: t('cmdk.hudToggle'),
+        subtitle: t('cmdk.hudHint'),
         keywords: 'dev hud perf performance fps debug toggle',
         icon: Terminal,
         badge: isHudVisible.value ? 'ON' : 'OFF',
@@ -242,11 +245,11 @@ const buildGroups = () => [
       },
       {
         id: 'copy-page-link',
-        label: 'Salin Link Halaman Ini',
-        subtitle: 'Salin URL halaman yang sedang aktif',
+        label: t('cmdk.copyPage'),
+        subtitle: t('cmdk.copyPageHint'),
         keywords: 'salin copy link url share halaman',
         icon: LinkIcon,
-        run: () => copyText(window.location.href, 'Link halaman tersalin'),
+        run: () => copyText(window.location.href, t('cmdk.pageCopied')),
       },
     ],
   },
@@ -391,7 +394,7 @@ const kbdClass =
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Command Palette"
+          :aria-label="t('cmdk.search')"
           class="w-full max-w-xl overflow-hidden rounded-2xl border border-navy-800 bg-navy-900 shadow-xl shadow-navy-950/40"
         >
           <div class="flex items-center gap-3 border-b border-navy-800 px-4 py-3.5">
@@ -401,12 +404,12 @@ const kbdClass =
               v-model="query"
               type="text"
               class="h-6 w-full bg-transparent text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none"
-              placeholder="Cari navigasi, proyek, atau perintah..."
-              aria-label="Cari perintah"
+              :placeholder="t('cmdk.placeholder')"
+              :aria-label="t('cmdk.search')"
               autocomplete="off"
               spellcheck="false"
             />
-            <kbd :class="kbdClass">Esc</kbd>
+            <kbd :class="kbdClass">{{ t('cmdk.escape') }}</kbd>
           </div>
 
           <div ref="listRef" class="max-h-[min(60vh,26rem)] overflow-y-auto p-2" data-lenis-prevent>
@@ -449,31 +452,32 @@ const kbdClass =
 
             <div v-else class="px-3 py-10 text-center">
               <p class="text-sm text-ink-secondary">
-                Tidak ada perintah untuk "{{ query.trim() }}"
+                {{ t('cmdk.empty', { query: query.trim() }) }}
               </p>
               <p class="mt-1.5 text-xs text-ink-muted">
-                Coba kata kunci lain seperti "proyek", "kontak", atau "hud".
+                {{ t('cmdk.emptyHint') }}
               </p>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 border-t border-navy-800 px-4 py-2.5">
             <p class="min-w-0 truncate text-xs text-ink-muted" role="status" aria-live="polite">
-              {{ statusMessage || 'Ketik untuk mencari perintah' }}
+              {{ statusMessage || t('cmdk.footer') }}
             </p>
 
             <div class="flex items-center gap-3 font-mono text-[10px] text-ink-muted">
               <span class="inline-flex items-center gap-1">
                 <kbd :class="kbdClass">↑↓</kbd>
-                Navigasi
+                <span class="sr-only">{{ t('common.keyboardHint') }}</span>
+                {{ t('cmdk.navigation') }}
               </span>
               <span class="inline-flex items-center gap-1">
                 <kbd :class="kbdClass">↵</kbd>
-                Pilih
+                {{ t('cmdk.select') }}
               </span>
               <span class="inline-flex items-center gap-1">
-                <kbd :class="kbdClass">Esc</kbd>
-                Tutup
+                <kbd :class="kbdClass">{{ t('cmdk.escape') }}</kbd>
+                {{ t('cmdk.close') }}
               </span>
             </div>
           </div>

@@ -4,6 +4,8 @@ import { computed, ref } from 'vue'
 import { useMediaQuery, useMouseInElement, usePreferredReducedMotion } from '@vueuse/core'
 import BaseBadge from './ui/BaseBadge.vue'
 import { cn } from '../lib/cn.js'
+import { useLocale } from '../composables/useLocale.js'
+const { t, pickLocalized } = useLocale()
 
 const props = defineProps({
   project: {
@@ -23,14 +25,19 @@ const remainingTech = computed(() =>
 const statusStyles = {
   Live: 'border-accent-cyan/30 bg-accent-cyan/10 text-accent-cyan',
   Aktif: 'border-brand-500/30 bg-brand-500/10 text-brand-500',
+  Active: 'border-brand-500/30 bg-brand-500/10 text-brand-500',
   Internal: 'border-navy-700 bg-navy-850 text-ink-secondary',
   Eksperimen: 'border-accent-cyan/30 bg-accent-cyan/10 text-accent-cyan',
+  Experimental: 'border-accent-cyan/30 bg-accent-cyan/10 text-accent-cyan',
   'Studi Kasus PKL (non-NDA)': 'border-navy-700 bg-navy-850 text-ink-secondary',
+  'Internship Case Study (non-NDA)': 'border-navy-700 bg-navy-850 text-ink-secondary',
 }
 
 const statusStyle = computed(
-  () => statusStyles[props.project.status] ?? statusStyles.Internal,
+  () => statusStyles[pickLocalized(props.project.status)] ?? statusStyles.Internal,
 )
+const statusKeys = { Live: 'live', Aktif: 'active', Active: 'active', Internal: 'internal', Eksperimen: 'experimental', Experimental: 'experimental', 'Studi Kasus PKL (non-NDA)': 'caseStudy', 'Internship Case Study (non-NDA)': 'caseStudy' }
+const statusKey = computed(() => statusKeys[pickLocalized(props.project.status)] ?? 'internal')
 
 const isUsableLink = (url) => Boolean(url) && url !== '#'
 
@@ -70,19 +77,19 @@ const glowStyle = computed(() => {
 
     <div class="relative flex h-full flex-col">
       <div class="flex flex-wrap items-center gap-2">
-        <BaseBadge>{{ project.category }}</BaseBadge>
+         <BaseBadge>{{ pickLocalized(project.category) }}</BaseBadge>
         <span
           :class="cn('inline-flex items-center rounded-full border px-3 py-1 font-mono text-xs', statusStyle)"
         >
-          {{ project.status }}
+          {{ t(`common.${statusKey}`) }}
         </span>
       </div>
 
       <h3 class="mt-4 text-lg sm:text-xl font-semibold text-ink-primary">
-        {{ project.title }}
+        {{ pickLocalized(project.title) }}
       </h3>
-      <p class="mt-1 font-mono text-xs text-ink-muted">{{ project.role }}</p>
-      <p class="mt-3 text-sm leading-relaxed text-ink-secondary">{{ project.tagline }}</p>
+       <p class="mt-1 font-mono text-xs text-ink-muted">{{ pickLocalized(project.role) }}</p>
+      <p class="mt-3 text-sm leading-relaxed text-ink-secondary">{{ pickLocalized(project.tagline) }}</p>
 
       <div class="mt-4 flex flex-wrap gap-2">
         <BaseBadge v-for="tech in visibleTech" :key="tech" variant="neutral">
@@ -95,10 +102,10 @@ const glowStyle = computed(() => {
         <button
           type="button"
           class="inline-flex items-center gap-1.5 rounded-xl text-sm font-semibold text-brand-500 transition-colors hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
-          :aria-label="`Lihat detail proyek ${project.title}`"
+          :aria-label="t('projectCard.details', { title: pickLocalized(project.title) })"
           @click="open"
         >
-          Detail
+          {{ t('projectCard.detail') }}
           <ArrowUpRight :size="16" aria-hidden="true" />
         </button>
 
@@ -109,7 +116,7 @@ const glowStyle = computed(() => {
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-navy-800 text-ink-secondary transition-colors hover:border-navy-700 hover:text-ink-primary"
-            :aria-label="`Buka repository ${project.title}`"
+            :aria-label="t('projectCard.repository', { title: pickLocalized(project.title) })"
           >
             <Github :size="16" aria-hidden="true" />
           </a>
@@ -119,7 +126,7 @@ const glowStyle = computed(() => {
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-navy-800 text-ink-secondary transition-colors hover:border-navy-700 hover:text-ink-primary"
-            :aria-label="`Buka demo ${project.title}`"
+            :aria-label="t('projectCard.demo', { title: pickLocalized(project.title) })"
           >
             <ExternalLink :size="16" aria-hidden="true" />
           </a>

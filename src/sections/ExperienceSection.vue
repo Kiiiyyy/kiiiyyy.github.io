@@ -1,4 +1,6 @@
 <script setup>
+import { useLocale } from '../composables/useLocale.js'
+const { t, pickLocalized } = useLocale()
 import { computed, ref } from 'vue'
 import { useElementBounding, useWindowSize } from '@vueuse/core'
 import { CheckCircle2 } from 'lucide-vue-next'
@@ -8,8 +10,11 @@ import { experiences, skillGroups } from '../data/experience.js'
 import { useScrollReveal } from '../composables/useScrollReveal.js'
 
 const typeBadgeVariants = {
+  Magang: 'cyan',
   Internship: 'cyan',
+  Kepemimpinan: 'brand',
   Leadership: 'brand',
+  Komunitas: 'neutral',
   Community: 'neutral',
 }
 
@@ -48,9 +53,9 @@ const { revealStyle: techStackRevealStyle } = useScrollReveal(techStackRef, { de
   <section id="pengalaman" class="scroll-mt-20 py-20 lg:py-28 border-t border-navy-800/60">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
       <SectionHeader
-        eyebrow="Pengalaman & Keahlian"
-        title="Belajar dari proyek nyata dan peran yang dijalankan"
-        description="Rekam jejak magang, kepemimpinan divisi, serta stack yang saya pakai sehari-hari untuk membangun aplikasi web."
+        :eyebrow="t('experience.eyebrow')"
+        :title="t('experience.title')"
+        :description="t('experience.description')"
       />
 
       <div class="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
@@ -76,21 +81,21 @@ const { revealStyle: techStackRevealStyle } = useScrollReveal(techStackRef, { de
                 <div class="flex flex-wrap items-start justify-between gap-3">
                   <div class="min-w-0">
                     <h3 class="text-lg sm:text-xl font-semibold text-ink-primary">
-                      {{ item.role }}
+                      {{ pickLocalized(item.role) }}
                     </h3>
-                    <p class="mt-1 text-sm text-ink-secondary">{{ item.organization }}</p>
+                    <p class="mt-1 text-sm text-ink-secondary">{{ pickLocalized(item.organization) }}</p>
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
-                    <BaseBadge :variant="getTypeVariant(item.type)">{{ item.type }}</BaseBadge>
-                    <span class="font-mono text-xs text-ink-muted">{{ item.period }}</span>
+                    <BaseBadge :variant="getTypeVariant(pickLocalized(item.type))">{{ pickLocalized(item.type) }}</BaseBadge>
+                    <span class="font-mono text-xs text-ink-muted">{{ pickLocalized(item.period) }}</span>
                   </div>
                 </div>
 
-                <p class="mt-4 text-sm leading-relaxed text-ink-secondary">{{ item.summary }}</p>
+                <p class="mt-4 text-sm leading-relaxed text-ink-secondary">{{ pickLocalized(item.summary) }}</p>
 
                 <ul class="mt-4 space-y-2">
                   <li
-                    v-for="achievement in item.achievements"
+                    v-for="achievement in pickLocalized(item.achievements)"
                     :key="achievement"
                     class="flex items-start gap-2.5 text-sm leading-relaxed text-ink-secondary"
                   >
@@ -99,7 +104,7 @@ const { revealStyle: techStackRevealStyle } = useScrollReveal(techStackRef, { de
                       class="mt-0.5 shrink-0 text-brand-500"
                       aria-hidden="true"
                     />
-                    <span>{{ achievement }}</span>
+                    <span>{{ pickLocalized(achievement) }}</span>
                   </li>
                 </ul>
               </article>
@@ -113,10 +118,10 @@ const { revealStyle: techStackRevealStyle } = useScrollReveal(techStackRef, { de
             class="bg-navy-900 border border-navy-800 rounded-2xl p-6"
             :style="techStackRevealStyle"
           >
-            <h3 class="font-mono text-xs uppercase tracking-widest text-accent-cyan">Tech Stack</h3>
+            <h3 class="font-mono text-xs uppercase tracking-widest text-accent-cyan">{{ t('experience.skills') }}</h3>
             <div class="mt-5 space-y-5">
               <div v-for="group in skillGroups" :key="group.category">
-                <p class="font-mono text-xs text-ink-muted">{{ group.category }}</p>
+                <p class="font-mono text-xs text-ink-muted">{{ pickLocalized(group.category) }}</p>
                 <div class="mt-2 flex flex-wrap gap-2">
                   <BaseBadge v-for="skill in group.items" :key="skill" variant="neutral">
                     {{ skill }}
