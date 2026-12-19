@@ -6,6 +6,7 @@ import BaseBadge from './ui/BaseBadge.vue'
 import { cn } from '../lib/cn.js'
 import { useLocale } from '../composables/useLocale.js'
 import { useSpotlight } from '../composables/useSpotlight.js'
+import { isModalOpen, transitioningSlug } from '../composables/useProjectModal.js'
 const { t, pickLocalized } = useLocale()
 
 const props = defineProps({
@@ -14,6 +15,7 @@ const props = defineProps({
     required: true,
   },
 })
+const coverStyle = computed(() => transitioningSlug.value === props.project.slug && !isModalOpen.value ? { viewTransitionName: 'project-cover' } : {})
 
 const emit = defineEmits(['select'])
 
@@ -79,6 +81,7 @@ const glowStyle = computed(() => {
     ></div>
 
     <div class="relative flex h-full flex-col">
+      <div class="project-cover mb-5 h-24 rounded-xl border border-navy-800/80" :style="coverStyle" aria-hidden="true"></div>
       <div class="flex flex-wrap items-center gap-2">
          <BaseBadge>{{ pickLocalized(project.category) }}</BaseBadge>
         <span

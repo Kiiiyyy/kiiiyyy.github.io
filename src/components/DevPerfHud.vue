@@ -17,6 +17,10 @@ const {
   engine,
   isReducedMotion,
   closeHud,
+  auroraStatus,
+  scrollVelocity,
+  activeLockCount,
+  isFinePointer,
 } = useDevHud()
 
 const fpsStyles = {
@@ -30,6 +34,7 @@ const fpsStyle = computed(() => {
   if (fps.value >= 30) return fpsStyles.warn
   return fpsStyles.bad
 })
+const statusStyles = { active: 'text-accent-cyan', paused: 'text-amber-400', fallback: 'text-ink-muted' }
 
 onUnmounted(() => {
   closeHud()
@@ -100,10 +105,26 @@ onUnmounted(() => {
           <div class="flex items-center justify-between gap-3">
             <dt class="text-ink-muted">{{ t('hud.motion') }}</dt>
             <dd :class="isReducedMotion ? 'text-amber-400' : 'text-ink-primary'">
-              {{ isReducedMotion ? t('hud.reduced') : t('hud.normal') }}
+              {{ isReducedMotion ? t('hud.reduced') : t('hud.full') }}
             </dd>
           </div>
 
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-ink-muted">{{ t('hud.aurora') }}</dt>
+            <dd :class="cn('font-semibold', statusStyles[auroraStatus] || statusStyles.fallback)">{{ t(`hud.${auroraStatus}`) }}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-ink-muted">{{ t('hud.velocity') }}</dt>
+            <dd class="tabular-nums text-ink-primary">{{ scrollVelocity.toFixed(2) }} px/f</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-ink-muted">{{ t('hud.locks') }}</dt>
+            <dd class="tabular-nums text-ink-primary">{{ activeLockCount }}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-ink-muted">{{ t('hud.pointer') }}</dt>
+            <dd class="text-ink-primary">{{ isFinePointer ? t('hud.fine') : t('hud.touch') }}</dd>
+          </div>
           <div class="flex items-center justify-between gap-3">
             <dt class="text-ink-muted">{{ t('hud.dom') }}</dt>
             <dd class="tabular-nums text-ink-primary">{{ t('hud.nodes', { value: domNodes }) }}</dd>

@@ -6,6 +6,7 @@ import BaseBadge from './ui/BaseBadge.vue'
 import BaseButton from './ui/BaseButton.vue'
 import { startScroll, stopScroll } from '../composables/useSmoothScroll.js'
 import { useLocale } from '../composables/useLocale.js'
+import { transitioningSlug } from '../composables/useProjectModal.js'
 const { t, pickLocalized } = useLocale()
 
 const props = defineProps({
@@ -244,6 +245,8 @@ const hasDemo = computed(() => isUsableLink(props.project?.demoUrl))
               </button>
             </div>
           </div>
+
+          <div class="project-cover mt-5 h-32 rounded-xl border border-navy-800/80" :style="transitioningSlug === project.slug ? { viewTransitionName: 'project-cover' } : {}" aria-hidden="true"></div>
 
           <p
             v-if="copyState === 'copied'"

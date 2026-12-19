@@ -109,6 +109,12 @@ html.lenis {
 .spotlight-surface::before { padding: 1px; background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%), rgb(56 189 248 / .5), transparent 75%); mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
 .spotlight-surface::after { background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgb(56 189 248 / .06), transparent 75%); z-index: -1; }
 
+::view-transition-group(project-cover) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.project-cover { background: radial-gradient(ellipse at 70% 20%, rgb(56 189 248 / .12), transparent 55%), linear-gradient(135deg, #111827, #162033); }
+
 /* ---------------------------------------------------------------------------
    Reduced motion guard
    --------------------------------------------------------------------------- */

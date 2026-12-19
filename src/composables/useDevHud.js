@@ -5,7 +5,8 @@ import {
   useWindowScroll,
   useWindowSize,
 } from '@vueuse/core'
-import { isLenisActive, scrollProgress } from './useSmoothScroll.js'
+import { activeLockCount, isLenisActive, scrollProgress, scrollVelocity } from './useSmoothScroll.js'
+import { auroraStatus, isFinePointer } from './useMotion.js'
 
 // Singleton di level module: HUD tersembunyi secara default dan hanya
 // menjalankan loop RAF ketika benar-benar terlihat.
@@ -42,7 +43,8 @@ const measureFrame = (timestamp) => {
 
   // Render angka tiap ~500ms supaya tidak berkedip liar tiap frame.
   if (elapsed >= FPS_SAMPLE_WINDOW) {
-    fps.value = Math.round((frameCount * 1000) / elapsed)
+    const sample = (frameCount * 1000) / elapsed
+    fps.value = fps.value === 0 ? Math.round(sample) : Math.round(fps.value * 0.72 + sample * 0.28)
     domNodes.value = readDomNodeCount()
     frameCount = 0
     sampleStart = timestamp
@@ -121,6 +123,10 @@ export function useDevHud() {
     engine,
     isReducedMotion,
     isLenisActive,
+    auroraStatus,
+    scrollVelocity,
+    activeLockCount,
+    isFinePointer,
     toggleHud,
     closeHud,
   }

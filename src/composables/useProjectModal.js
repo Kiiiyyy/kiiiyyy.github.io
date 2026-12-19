@@ -1,15 +1,18 @@
 import { computed, nextTick, readonly, ref } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import { projects } from '../data/projects.js'
+import { prefersReducedMotion, runViewTransition } from './useMotion.js'
 
 // Singleton di level module: kartu proyek, command palette, dan deep-link URL
 // semuanya membaca / menulis state yang sama.
 const selectedProjectState = ref(null)
+const transitioningSlugState = ref('')
 
 let triggerElement = null
 let isSyncInitialized = false
 
 export const isModalOpen = computed(() => selectedProjectState.value !== null)
+export const transitioningSlug = readonly(transitioningSlugState)
 
 const getProjectSlug = (project) => project?.slug ?? project?.id ?? ''
 
@@ -86,8 +89,19 @@ export function openProject(projectOrSlug) {
       active instanceof HTMLElement && active !== document.body ? active : null
   }
 
-  selectedProjectState.value = project
-  syncUrl(getProjectSlug(project))
+  const slug = getProjectSlug(project)
+  if (selectedProjectState.value || typeof document === 'undefined' || typeof document.startViewTransition !== 'function' || prefersReducedMotion.value) {
+    selectedProjectState.value = project
+    syncUrl(slug)
+    return project
+  }
+  transitioningSlugState.value = slug
+  const transition = runViewTransition(async () => {
+    selectedProjectState.value = project
+    syncUrl(slug)
+    await nextTick()
+  })
+  transition?.finished?.finally(() => { transitioningSlugState.value = '' })
 
   return project
 }
@@ -95,9 +109,12 @@ export function openProject(projectOrSlug) {
 /** Tutup modal, bersihkan query param, lalu kembalikan fokus ke pemicu. */
 export function closeProject() {
   if (!selectedProjectState.value) return
-
-  selectedProjectState.value = null
-  syncUrl(null)
+  const slug = getProjectSlug(selectedProjectState.value)
+  if (typeof document !== 'undefined' && typeof document.startViewTransition === 'function' && !prefersReducedMotion.value) {
+    transitioningSlugState.value = slug
+    const transition = runViewTransition(async () => { selectedProjectState.value = null; syncUrl(null); await nextTick() })
+    transition?.finished?.finally(() => { transitioningSlugState.value = '' })
+  } else { selectedProjectState.value = null; syncUrl(null) }
 
   const target = triggerElement
   triggerElement = null
@@ -129,5 +146,6 @@ export function useProjectModal() {
     openProject,
     closeProject,
     syncFromUrl,
+    transitioningSlug,
   }
 }

@@ -8,6 +8,7 @@ import ProjectModal from '../components/ProjectModal.vue'
 import { projectCategories, projects } from '../data/projects.js'
 import { useProjectModal } from '../composables/useProjectModal.js'
 import { cn } from '../lib/cn.js'
+import { prefersReducedMotion } from '../composables/useMotion.js'
 
 const activeCategory = ref('all')
 
@@ -21,6 +22,7 @@ const filteredProjects = computed(() => {
 
 // Satu sumber kebenaran untuk kartu proyek, command palette, dan deep-link URL.
 const { selectedProject, isModalOpen, openProject, closeProject } = useProjectModal()
+const transitionDuration = computed(() => prefersReducedMotion.value ? 'duration-0' : 'duration-300')
 
 const resetFilter = () => {
   activeCategory.value = 'all'
@@ -60,17 +62,17 @@ const resetFilter = () => {
         v-if="filteredProjects.length"
         tag="div"
         class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8"
-        enter-active-class="transition duration-300 ease-out"
-        enter-from-class="opacity-0 translate-y-2"
+        :enter-active-class="`transition ${transitionDuration} ease-[cubic-bezier(0.16,1,0.3,1)]`"
+        enter-from-class="opacity-0 scale-[0.96]"
         enter-to-class="opacity-100 translate-y-0"
-        leave-active-class="pointer-events-none transition duration-200 ease-in"
+        :leave-active-class="`pointer-events-none transition ${transitionDuration} ease-[cubic-bezier(0.16,1,0.3,1)]`"
         leave-from-class="opacity-100 translate-y-0"
-        leave-to-class="opacity-0 -translate-y-1"
-        move-class="transition-transform duration-300 ease-out"
+        leave-to-class="opacity-0 scale-[0.96]"
+        move-class="transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
       >
         <ProjectCard
           v-for="project in filteredProjects"
-          :key="project.id"
+          :key="project.slug"
           :project="project"
           @select="openProject"
         />

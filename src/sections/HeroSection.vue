@@ -10,6 +10,7 @@ import { useScrollParallax } from '../composables/useScrollParallax.js'
 import { scrollTo } from '../composables/useSmoothScroll.js'
 import SplitReveal from '../components/SplitReveal.vue'
 import MagneticButton from '../components/MagneticButton.vue'
+import AuroraCanvas from '../components/AuroraCanvas.vue'
 
 const ambientRef = ref(null)
 const photoRef = ref(null)
@@ -46,6 +47,7 @@ const entranceStyle = (index) => ({ '--enter-delay': `${index * 60}ms` })
   >
     <!-- Ambient depth layer: grid halus + glow radial tipis, murni dekoratif -->
     <div ref="ambientRef" class="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+      <AuroraCanvas :target="ambientRef" />
       <div class="hero-grid absolute -inset-16" :style="ambientStyle"></div>
       <div class="hero-glow absolute -top-40 right-0 h-[26rem] w-[26rem]"></div>
       <div class="hero-glow absolute -bottom-48 -left-24 h-[22rem] w-[22rem]"></div>
