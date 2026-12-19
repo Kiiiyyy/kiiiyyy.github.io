@@ -1,15 +1,17 @@
 import Lenis from 'lenis'
-import { readonly, ref } from 'vue'
+import { computed, readonly, ref } from 'vue'
 
 // Singleton di level module: satu instance Lenis untuk seluruh aplikasi.
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 const SCROLL_OFFSET = -72
 
 export const scrollProgress = ref(0)
+export const scrollVelocity = ref(0)
 
 // Lock registry: beberapa overlay (modal, command palette, dst.) boleh meminta
 // scroll berhenti bersamaan tanpa saling menimpa state satu sama lain.
 const scrollLocks = new Set()
+export const activeLockCount = computed(() => scrollLocks.size)
 const isLenisActiveState = ref(false)
 
 /** True bila engine smooth scroll Lenis benar-benar aktif (bukan native). */
@@ -33,6 +35,26 @@ const updateScrollProgress = () => {
   scrollProgress.value = Math.min(Math.max(window.scrollY / scrollableHeight, 0), 1)
 }
 
+let previousScrollY = 0
+let previousScrollTime = 0
+const updateTelemetry = ({ scroll, velocity }) => {
+  if (Number.isFinite(scroll)) {
+    const limit = document.documentElement.scrollHeight - window.innerHeight
+    scrollProgress.value = limit > 0 ? Math.min(Math.max(scroll / limit, 0), 1) : 0
+  }
+  if (Number.isFinite(velocity)) scrollVelocity.value = velocity
+  previousScrollY = window.scrollY
+  previousScrollTime = performance.now()
+}
+const updateNativeTelemetry = () => {
+  const now = performance.now()
+  const elapsed = previousScrollTime ? Math.max(now - previousScrollTime, 1) : 16
+  scrollVelocity.value = (window.scrollY - previousScrollY) / elapsed
+  previousScrollY = window.scrollY
+  previousScrollTime = now
+  updateScrollProgress()
+}
+
 /**
  * Inisialisasi smooth scroll berbasis Lenis.
  * Jika pengguna memilih `prefers-reduced-motion: reduce`, Lenis tidak dibuat
@@ -44,7 +66,7 @@ export function initSmoothScroll() {
   isInitialized = true
   updateScrollProgress()
 
-  window.addEventListener('scroll', updateScrollProgress, { passive: true })
+  window.addEventListener('scroll', updateNativeTelemetry, { passive: true })
   window.addEventListener('resize', updateScrollProgress, { passive: true })
 
   if (prefersReducedMotion()) return null
@@ -55,6 +77,7 @@ export function initSmoothScroll() {
     smoothWheel: true,
     syncTouch: false,
   })
+  lenis.on('scroll', updateTelemetry)
 
   isLenisActiveState.value = true
 
@@ -75,10 +98,11 @@ export function destroySmoothScroll() {
     rafId = null
   }
 
-  window.removeEventListener('scroll', updateScrollProgress)
+  window.removeEventListener('scroll', updateNativeTelemetry)
   window.removeEventListener('resize', updateScrollProgress)
 
   scrollLocks.clear()
+  scrollVelocity.value = 0
   isLenisActiveState.value = false
 
   if (lenis) {

@@ -8,6 +8,8 @@ import BaseButton from '../components/ui/BaseButton.vue'
 import { profile } from '../data/profile.js'
 import { useScrollParallax } from '../composables/useScrollParallax.js'
 import { scrollTo } from '../composables/useSmoothScroll.js'
+import SplitReveal from '../components/SplitReveal.vue'
+import MagneticButton from '../components/MagneticButton.vue'
 
 const ambientRef = ref(null)
 const photoRef = ref(null)
@@ -64,7 +66,7 @@ const entranceStyle = (index) => ({ '--enter-delay': `${index * 60}ms` })
             class="hero-entrance mt-5 text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-ink-primary"
             :style="entranceStyle(1)"
           >
-            {{ profile.fullName }}
+            <SplitReveal immediate>{{ profile.fullName }}</SplitReveal>
           </h1>
 
           <p
@@ -88,10 +90,10 @@ const entranceStyle = (index) => ({ '--enter-delay': `${index * 60}ms` })
           </p>
 
           <div class="hero-entrance mt-8 flex flex-wrap gap-3" :style="entranceStyle(5)">
-            <BaseButton href="#projects" size="lg" @click="goTo('#projects', $event)">
+            <MagneticButton><BaseButton href="#projects" size="lg" @click="goTo('#projects', $event)">
               {{ t('hero.projects') }}
               <ArrowUpRight :size="18" aria-hidden="true" />
-            </BaseButton>
+            </BaseButton></MagneticButton>
             <BaseButton
               href="#kontak"
               variant="secondary"

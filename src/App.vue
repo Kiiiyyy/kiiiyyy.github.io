@@ -9,6 +9,8 @@ import EducationActivitySection from './sections/EducationActivitySection.vue'
 import ContactFooter from './sections/ContactFooter.vue'
 import CommandPalette from './components/CommandPalette.vue'
 import DevPerfHud from './components/DevPerfHud.vue'
+import IntroCurtain from './components/IntroCurtain.vue'
+import CustomCursor from './components/CustomCursor.vue'
 import { destroySmoothScroll, initSmoothScroll } from './composables/useSmoothScroll.js'
 import { registerCommandPaletteShortcut } from './composables/useCommandPalette.js'
 import { initProjectModalSync } from './composables/useProjectModal.js'
@@ -25,6 +27,8 @@ onUnmounted(() => {
 </script>
 
 <template>
+  <IntroCurtain />
+  <CustomCursor />
   <Navbar />
   <main>
     <HeroSection />

@@ -5,6 +5,7 @@ import { useMediaQuery, useMouseInElement, usePreferredReducedMotion } from '@vu
 import BaseBadge from './ui/BaseBadge.vue'
 import { cn } from '../lib/cn.js'
 import { useLocale } from '../composables/useLocale.js'
+import { useSpotlight } from '../composables/useSpotlight.js'
 const { t, pickLocalized } = useLocale()
 
 const props = defineProps({
@@ -45,6 +46,7 @@ const open = () => emit('select', props.project)
 
 // Sorotan radial halus mengikuti kursor — hanya di perangkat pointer presisi.
 const cardRef = ref(null)
+useSpotlight(cardRef)
 const { elementX, elementY } = useMouseInElement(cardRef, { type: 'client' })
 const isFinePointer = useMediaQuery('(hover: hover) and (pointer: fine)')
 const prefersReducedMotion = usePreferredReducedMotion()
@@ -66,6 +68,7 @@ const glowStyle = computed(() => {
 <template>
   <article
     ref="cardRef"
+    data-cursor="project"
     class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-navy-800 bg-navy-900 p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-navy-700 hover:bg-navy-850"
     :style="glowStyle"
   >

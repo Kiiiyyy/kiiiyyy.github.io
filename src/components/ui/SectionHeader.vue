@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { cn } from '../../lib/cn.js'
+import SplitReveal from '../SplitReveal.vue'
 
 const props = defineProps({
   eyebrow: {
@@ -50,7 +51,7 @@ const descriptionClasses = computed(() =>
       {{ eyebrow }}
     </p>
     <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-ink-primary">
-      {{ title }}
+      <SplitReveal>{{ title }}</SplitReveal>
     </h2>
     <p v-if="description" :class="descriptionClasses">
       {{ description }}

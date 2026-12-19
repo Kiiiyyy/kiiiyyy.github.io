@@ -1,5 +1,7 @@
 export const messages = {
   id: {
+    intro: { loading: 'Memuat pengalaman' },
+    cursor: { viewProject: 'LIHAT DETAIL' },
     nav: { aria: 'Navigasi utama', home: 'Beranda', about: 'Tentang', experience: 'Pengalaman', projects: 'Proyek', education: 'Pendidikan', contact: 'Kontak', search: 'Cari', searchAria: 'Buka Command Palette', menuOpen: 'Buka menu navigasi', menuClose: 'Tutup menu navigasi', locale: 'Pilih bahasa' },
     hero: { projects: 'Lihat Proyek', contact: 'Hubungi Saya', photo: 'Foto profil {name}' },
     about: { eyebrow: 'Tentang Saya', title: 'Membangun web yang rapi, dari antarmuka sampai alurnya', description: 'Sedikit cerita tentang latar belakang, fokus belajar, dan hal yang saya kerjakan sekarang.', campus: 'Kampus', location: 'Lokasi', hobbies: 'Hobi' },
@@ -18,6 +20,8 @@ export const messages = {
     common: { copy: 'Salin', copied: 'Tersalin', language: 'Bahasa', status: 'Status', live: 'Live', active: 'Aktif', internal: 'Internal', experimental: 'Eksperimen', caseStudy: 'Studi Kasus PKL (non-NDA)', noResults: 'Tidak ada hasil', keyboardHint: 'Gunakan tombol panah untuk navigasi' },
   },
   en: {
+    intro: { loading: 'Loading experience' },
+    cursor: { viewProject: 'VIEW CASE' },
     nav: { aria: 'Main navigation', home: 'Home', about: 'About', experience: 'Experience', projects: 'Projects', education: 'Education', contact: 'Contact', search: 'Search', searchAria: 'Open Command Palette', menuOpen: 'Open navigation menu', menuClose: 'Close navigation menu', locale: 'Choose language' },
     hero: { projects: 'View Projects', contact: 'Get in Touch', photo: 'Profile photo of {name}' },
     about: { eyebrow: 'About Me', title: 'Building thoughtful web experiences, from interface to workflow', description: 'A brief overview of my background, learning focus, and current work.', campus: 'Campus', location: 'Location', hobbies: 'Interests' },
